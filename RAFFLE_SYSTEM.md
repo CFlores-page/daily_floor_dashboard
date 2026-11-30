@@ -63,3 +63,10 @@ the feed reaches the goal, a subtle opacity animation adds a glow and the
 screen congratulates ticket holders. A reduced-motion preference disables
 that animation. The rules panel was removed, and tickets span the full width.
 Ticket calculations, source date windows, and raffle group rules are unchanged.
+
+## Theme source
+
+Raffle presentation now lives in `js/themes/Black_Friday.js`; all seasonal
+styles are in `css/themes/Black_Friday.css`. See `THEMES.md` for load order and
+the other seasonal entry points. There are no separate raffle script/style
+fragments to maintain.

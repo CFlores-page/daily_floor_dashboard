@@ -1,6 +1,6 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {fromMeta}=require('../js/raffle-state.js');
+const {fromMeta}=require('../js/themes/Black_Friday.js');
 const participants=n=>Array.from({length:n},(_,i)=>({name:`Agent ${i}`,cert:`CERT-${i}`}));
 const state=(number,count,meta=[])=>fromMeta(new Map(meta),participants(count),number);
 for(const [number,start,end,size] of [[9,41,45,5],[10,46,50,5],[11,51,54,4],[12,55,58,4],[13,59,62,4],[14,63,66,4],[15,67,70,4]]) {

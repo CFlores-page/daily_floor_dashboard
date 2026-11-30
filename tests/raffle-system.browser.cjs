@@ -27,9 +27,10 @@ function rows(){
       const page=await context.newPage();
       const errors=[];page.on('pageerror',e=>errors.push(e.message));
       await page.setContent('<main class="arena"><section class="scoreboard"></section><section class="competition"></section><section class="activity"></section><footer class="footer"><span id="mode-label"></span></footer></main>');
-      for(const css of ['black-friday-view.css','vacation-raffle.css','raffle-ready.css','weekly-recap.css']) await page.addStyleTag({path:path.join(root,'css/themes',css)});
+      for(const css of ['Black_Friday.css']) await page.addStyleTag({path:path.join(root,'css/themes',css)});
       await page.addStyleTag({content:'[hidden]{display:none!important} .arena{height:1000px}'});
-      for(const file of ['raffle-state.js','black-friday-view.js','vacation-raffle.js','raffle-ready.js'])await page.addScriptTag({path:path.join(root,'js',file)});
+      await page.addScriptTag({path:path.join(root,'js/themes/Black_Friday.js')});
+      await page.evaluate(()=>document.dispatchEvent(new KeyboardEvent('keydown',{code:'Space'})));
       await page.waitForFunction(()=>BlackFridayFeed.getSnapshot());
       await page.evaluate(()=>BlackFridayView.show(true));
       return {page,errors};
@@ -109,9 +110,13 @@ function rows(){
       catch(_){return route.fulfill({status:404,body:''});}
     });
     const visual=await context.newPage();
+    const visualErrors=[];visual.on("pageerror",error=>visualErrors.push(error.message));
     await visual.goto('http://dashboard.test/?slide=black-friday');
     await visual.waitForFunction(()=>document.querySelectorAll('#bf-next-lineup .rr-person').length===4);
+    assert.equal(await visual.locator('#new-sale-overlay').count(),1);
+    assert.equal(await visual.evaluate(()=>DashboardRotation.isAutomatic()),true);
     await visual.evaluate(()=>document.dispatchEvent(new KeyboardEvent('keydown',{code:'Space'})));
+    assert.equal(await visual.evaluate(()=>DashboardRotation.isAutomatic()),false);
     // Manual navigation stops autoplay; choose recap directly for stable layout checks.
     await visual.evaluate(()=>BlackFridayView.show(true));
     await visual.waitForTimeout(400);
@@ -136,6 +141,7 @@ function rows(){
     await visual.waitForTimeout(250);
     assert.equal(await visual.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     await visual.screenshot({path:'/tmp/weekly-recap-mobile.png',fullPage:true});
+    assert.deepEqual(visualErrors,[]);
     await visual.close();
     await context.close();
   }finally{await browser.close();}
