@@ -23,28 +23,18 @@
       <div class="bf-heading"><h2>Gran rifa de vacaciones · Meta del piso</h2><span id="vac-period">23–29 NOV 2026</span></div>
       <div class="vac-track" id="vac-track" role="progressbar" aria-label="Avance hacia la meta" aria-valuemin="0" aria-valuemax="100">
         <div class="vac-track-fill" id="vac-fill"></div>
+        <div class="vac-progress-bottom">
+        <div class="vac-count-wrap"><strong id="vac-count" class="bf-gold">— / 100</strong><span id="vac-goal-status">VENTAS DEL PISO</span></div>
+        </div>
       </div>
-      <div class="vac-progress-bottom">
-        <span class="vac-side-stat"><small>Faltan</small><strong id="vac-remaining">—</strong><small>ventas</small></span>
-        <div class="vac-count-wrap"><strong id="vac-count" class="bf-gold">— / 100</strong><span>VENTAS DEL PISO</span></div>
-        <span></span>
-      </div>
+      <p id="vac-congratulations" class="vac-congratulations"></p>
     </article>
     <div class="vac-bottom">
-      <article class="bf-panel vac-rules">
-        <div class="bf-heading"><h2>¿Cómo participar?</h2></div>
-        <div class="vac-prize"><span>PREMIO</span><strong class="bf-gold">VACACIONES</strong><b>3 días / 2 noches</b><small>2 adultos</small></div>
-        <div class="vac-rule"><b>01</b><div><strong>Meta del piso: <span id="vac-rule-goal">100</span> ventas</strong><p>Todos los equipos suman a la misma meta.</p></div></div>
-        <div class="vac-rule"><b>02</b><div><strong>Lunes a domingo</strong><p>Del 23 al 29 de noviembre. Cierre: domingo a medianoche.</p></div></div>
-        <div class="vac-rule"><b>03</b><div><strong>2 ventas = 1 boleto</strong><p>Sin importar el precio del paquete. Más ventas, más boletos.</p></div></div>
-        <div class="vac-rule"><b>04</b><div><strong>Mínimo 2 ventas</strong><p>Con una sola venta no se genera boleto. No importa la meta individual de tu equipo.</p></div></div>
-        <div class="vac-rule"><b>05</b><div><strong>Activación de la rifa</strong><p>Al alcanzar la meta del piso, participan todos los closers que cumplieron el mínimo.</p></div></div>
-      </article>
       <article class="bf-panel vac-tickets">
         <div class="bf-heading"><h2>Boletos acumulados</h2><span id="vac-page-label">—</span></div>
         <div class="vac-ticket-summary"><span><strong id="vac-people">—</strong> CLOSERS CON BOLETOS</span><span><strong class="bf-gold" id="vac-ticket-total">—</strong> BOLETOS ACUMULADOS</span></div>
         <div id="vac-ticket-list" class="vac-ticket-list" aria-label="Closers y boletos acumulados"></div>
-        <p class="vac-disclaimer">Cifras únicamente de referencia. Los boletos solo serán acreditados si se alcanza la meta de <b id="vac-disclaimer-goal">100</b> ventas antes del cierre del domingo a medianoche, sujetos a validación.</p>
+        <p class="vac-disclaimer">Boletos sujetos a validación. ¡Gracias por sumar al resultado del equipo!</p>
       </article>
     </div>`;
   arena.insertBefore(view, footer);
@@ -93,7 +83,7 @@
     const columns = Math.min(maxColumns, count <= 12 ? 2 : count <= 18 ? 3 : 4);
     const capacity = maxColumns * 6;
     const visible = Math.min(count, capacity);
-    return {columns, size:capacity, rows:Math.max(1, Math.ceil(visible / columns))};
+    return {columns, size:capacity, rows:Math.max(width <= 700 ? 6 : 4, Math.ceil(visible / columns))};
   }
   const ticketRows = d => (Array.isArray(d.tickets) ? d.tickets : [])
     .filter(r => r && r.name && Number(r.sales) >= 2 && Number(r.tickets) > 0)
@@ -123,8 +113,11 @@
     page = Math.min(page, pages-1);
     text("vac-period", period(d));
     text("vac-count", `${sales} / ${goal}`);
-    text("vac-remaining", Math.max(0, goal-sales));
-    text("vac-rule-goal", goal); text("vac-disclaimer-goal", goal);
+    view.classList.toggle("goal-reached",sales>=goal);
+    text("vac-goal-status",sales>=goal?"¡META ALCANZADA!":"VENTAS DEL PISO");
+    text("vac-congratulations",sales>=goal
+      ? "¡Felicidades, equipo! Superamos la meta. Un aplauso para todos los que ganaron boletos para la rifa de vacaciones."
+      : `¡Vamos, equipo! Faltan ${goal-sales} ventas para alcanzar la meta.`);
     $("vac-fill").style.width = Math.max(0,Math.min(100,pct))+"%";
     $("vac-track").setAttribute("aria-valuenow", Math.max(0,Math.min(100,pct)).toFixed(1));
     $("vac-track").setAttribute("aria-valuetext", `${sales} de ${goal} ventas`);

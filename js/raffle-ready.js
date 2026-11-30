@@ -1,15 +1,10 @@
-/* Replace the Black Friday slide while its current raffle is READY. */
+/* Inline next-raffle portraits. Completion/readiness stays in the Sheets feed. */
 (() => {
   "use strict";
   const feed = window.BlackFridayFeed;
   if (!feed) return;
-  const overlay = document.createElement("section");
-  overlay.id = "raffle-ready-overlay";
-  overlay.hidden = true;
-  overlay.setAttribute("role", "status");
-  overlay.setAttribute("aria-live", "polite");
-  overlay.innerHTML = '<div class="rr-panel"><div class="rr-logos"><span class="rr-netcenter"><img src="https://drive.google.com/thumbnail?id=1-AD9JlC3WpJpovCL6WiG99jY-i3rigtO&amp;sz=w1000" alt="NetCenter"></span><span class="rr-logo-divider" aria-hidden="true">|</span><img src="./assets/themes/black-friday/black-friday-logo.png" alt="Black Friday"></div><h2>¡LA SIGUIENTE RIFA ESTÁ LISTA!</h2><p class="rr-subtitle"></p><div class="rr-lineup"></div></div>';
-  document.body.appendChild(overlay);
+  const lineup = document.getElementById("bf-next-lineup");
+  if (!lineup) return;
   const key = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().replace(/\s+/g, " ").toUpperCase();
   const people = new Map();
   let loaded = false, loading = false, retryAt = 0, currentId = "";
@@ -53,48 +48,31 @@
     container.textContent = "";
     container.innerHTML = '<svg class="rr-silhouette" viewBox="0 0 180 220" role="img" aria-label="Foto no disponible"><circle cx="90" cy="68" r="35" fill="#8a96a5"/><path d="M9 220 V190 Q11 124 90 124 Q169 124 171 190 V220Z" fill="#536173"/></svg>';
   }
-  function close() {
-    overlay.hidden = true;
-    currentId = "";
-    overlay.querySelectorAll(".rr-photo").forEach(box => { if (window.PortraitFit) window.PortraitFit.clear(box); });
-  }
-  const visible = id => { const el = document.getElementById(id); return el && !el.hidden; };
   function check() {
     const data = feed.getSnapshot();
-    if (!visible("bf-view") || feed.isStale() || !loaded || !data || !data.raffle || !data.raffle.ready ||
-        visible("maintenance") || visible("sale-event") || window.ArenaLiveCelebration ||
-        (window.NewSaleOverlay && window.NewSaleOverlay.isActive())) {
-      if (!overlay.hidden) close();
-      return;
-    }
+    if (!loaded || !data || !data.raffle) return;
     const id = JSON.stringify([data.raffleNumber,data.raffle,data.current,Array.from(people.entries())]);
-    if (!overlay.hidden && currentId === id) return;
-    close();
+    if (currentId === id) return;
     currentId = id;
-    overlay.querySelector("h2").textContent = data.raffle.prizeType === "SNACKS"
-      ? "¡LA PRÓXIMA RIFA DE SNACKS ESTÁ LISTA!" : "¡LA SIGUIENTE RIFA ESTÁ LISTA!";
-    overlay.querySelector(".rr-subtitle").textContent = `Rifa #${data.raffleNumber} · ${data.raffle.prizeLabel}`;
-    overlay.dataset.groupSize = data.raffle.groupSize;
-    const lineup = overlay.querySelector(".rr-lineup"); lineup.textContent = "";
-    data.current.forEach(person => {
-      const profile = people.get(key(person.name)) || {};
-      const card = document.createElement("article"); card.className = "rr-person";
-      const unit = String(person.unit || "").toLowerCase();
-      card.dataset.unit = ["elite","premier","balfer","loyalty"].includes(unit) ? unit : "default";
-      const photo = document.createElement("div"); photo.className = "rr-photo";
-      const name = document.createElement("h3"); name.textContent = profile.name || person.name;
-      const cert = document.createElement("p"); cert.textContent = person.cert;
-      card.append(photo,name,cert); lineup.append(card);
+    lineup.querySelectorAll(".rr-photo").forEach(box => { if (window.PortraitFit) window.PortraitFit.clear(box); });
+    lineup.textContent = "";
+    lineup.dataset.groupSize=data.raffle.groupSize;
+    for(let i=0;i<data.raffle.groupSize;i++) {
+      const person=data.current[i];
+      const profile=person ? people.get(key(person.name)) || {} : {};
+      const card=document.createElement("article");card.className="rr-person";
+      const unit=String(person && person.unit || "").toLowerCase();
+      card.dataset.unit=["elite","premier","balfer","loyalty"].includes(unit)?unit:"default";
+      const photo=document.createElement("div");photo.className="rr-photo";
+      const name=document.createElement("h3");name.textContent=person?profile.name || person.name:"Próximo participante";
+      const cert=document.createElement("p");cert.textContent=person?person.cert:"Esperando venta";
+      card.append(photo,name,cert);lineup.append(card);
       if (profile.photo && window.PortraitFit) window.PortraitFit.mount(photo,profile.photo,name.textContent,silhouette);
       else silhouette(photo);
-    });
-    overlay.hidden = false;
-
+    }
   }
-  window.RaffleReadyOverlay = Object.freeze({isActive:()=>!overlay.hidden});
-  loadPeople();
-  setInterval(loadPeople,60000);
-  setInterval(check,500);
+  loadPeople().then(check);
+  setInterval(()=>loadPeople().then(check),60000);
   window.addEventListener("blackfriday:updated",check);
   window.addEventListener("dashboard:slidechange",check);
 })();

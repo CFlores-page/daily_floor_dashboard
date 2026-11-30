@@ -19,7 +19,7 @@ function rows(){
     const context=await browser.newContext({viewport:{width:1920,height:1080}});
     await context.route('https://docs.google.com/**',route=>{
       const tab=new URL(route.request().url()).searchParams.get('sheet');
-      const data=tab==='AGENT_INFORMATION'?Array.from({length:5},(_,i)=>['PERSON '+i,'Short '+i,'']):tab==='BF 2026'?[['date','ELITE','','WEEK-CERT','PERSON 0',499]]:rows();
+      const data=tab==='AGENT_INFORMATION'?Array.from({length:5},(_,i)=>['PERSON '+i,'Short '+i,'']):tab==='BF 2026'?Array.from({length:6},(_,i)=>['date','ELITE','','WEEK-CERT-'+i,'PERSON '+i,499]):rows();
       return route.fulfill({contentType:'text/javascript',body:gviz(data)});
     });
     await context.route('https://drive.google.com/**',r=>r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="20"><rect width="100" height="20" fill="white"/></svg>'}));
@@ -27,7 +27,8 @@ function rows(){
       const page=await context.newPage();
       const errors=[];page.on('pageerror',e=>errors.push(e.message));
       await page.setContent('<main class="arena"><section class="scoreboard"></section><section class="competition"></section><section class="activity"></section><footer class="footer"><span id="mode-label"></span></footer></main>');
-      await page.addStyleTag({path:path.join(root,'css/themes/raffle-ready.css')});
+      for(const css of ['black-friday-view.css','vacation-raffle.css','raffle-ready.css','weekly-recap.css']) await page.addStyleTag({path:path.join(root,'css/themes',css)});
+      await page.addStyleTag({content:'[hidden]{display:none!important} .arena{height:1000px}'});
       for(const file of ['raffle-state.js','black-friday-view.js','vacation-raffle.js','raffle-ready.js'])await page.addScriptTag({path:path.join(root,'js',file)});
       await page.waitForFunction(()=>BlackFridayFeed.getSnapshot());
       await page.evaluate(()=>BlackFridayView.show(true));
@@ -45,56 +46,91 @@ function rows(){
       await page.waitForTimeout(550);
     }
     async function checkSlots(count){
-      assert.equal(await page.locator('#bf-current-rows tr').count(),count);
-      assert.equal(await page.locator('#bf-steps span').count(),count);
+      assert.equal(await page.locator('#bf-next-lineup .rr-person').count(),count);
+      assert.match(await page.locator('#bf-raffle-rule').textContent(),new RegExp('/'+count+'$'));
     }
     await checkSlots(5);
-    await page.waitForFunction(()=>RaffleReadyOverlay.isActive());
+    await page.waitForFunction(()=>!document.querySelector('#bf-next-ready').hidden);
     assert.equal(await page.locator('.rr-person').count(),5);
     assert.equal(await page.locator('.rr-person p').first().textContent(),'CERT-41');
     await update(9,5,true,true);
     assert.equal(await page.evaluate(()=>BlackFridayFeed.getSnapshot().raffle.state),'COMPLETED');
-    assert.equal(await page.evaluate(()=>RaffleReadyOverlay.isActive()),false);
+    assert.equal(await page.evaluate(()=>!document.querySelector('#bf-next-ready').hidden),false);
     // Only Sheets advancing the active group advances the displayed raffle.
     await update(10,5);await checkSlots(5);
     assert.equal(await page.locator('.rr-person p').first().textContent(),'CERT-46');
-    assert.match(await page.locator('.rr-subtitle').textContent(),/500 MXN/);
+    assert.match(await page.locator('#bf-prize').textContent(),/500 MXN/);
     await update(10,5,true,true);
     await update(11,3);await checkSlots(4);
-    assert.equal(await page.locator('#bf-raffle-count').textContent(),'3/4');
-    assert.equal(await page.evaluate(()=>RaffleReadyOverlay.isActive()),false);
-    assert.equal(await page.locator('#bf-raffle-title').textContent(),'Rifa de snacks');
-    assert.equal(await page.locator('#bf-current-rows tr').last().locator('td').nth(1).textContent(),'—');
+    assert.equal(await page.locator('#bf-raffle-rule').textContent(),'Cada 4 ventas · 3/4');
+    assert.equal(await page.evaluate(()=>!document.querySelector('#bf-next-ready').hidden),false);
+    assert.equal(await page.locator('#bf-prize').textContent(),'Snacks');
+    assert.equal(await page.locator('.rr-person h3').last().textContent(),'Próximo participante');
     await update(11,4);await checkSlots(4);
     assert.equal(await page.locator('.rr-person').count(),4);
-    assert.match(await page.locator('.rr-subtitle').textContent(),/Snacks/);
-    assert.match(await page.locator('.rr-panel h2').textContent(),/SNACKS/);
+    assert.match(await page.locator('#bf-prize').textContent(),/Snacks/);
+    assert.match(await page.locator('#bf-next-ready').textContent(),/SNACKS/);
     assert.equal(await page.locator('.rr-person p').first().textContent(),'CERT-51');
-    assert.equal(await page.locator('.rr-lineup').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),4);
+    assert.equal(await page.locator('#bf-next-lineup').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),2);
     assert.equal(await page.locator('.rr-silhouette').count(),4);
     fixtures.total=1000;await update(11,4);
     assert.equal(await page.locator('#bf-batch-label').textContent(),'Rifa #11');
-    assert.equal(await page.locator('#bf-winner-rows tr').first().locator('td').nth(3).textContent(),'$500 Pesos');
+    assert.equal(await page.evaluate(()=>BlackFridayFeed.getSnapshot().winners[0].prize),'$500 Pesos');
+    assert.equal(await page.locator('.bf-winners').count(),0);
+    assert.equal(await page.locator('#raffle-ready-overlay').count(),0);
     assert.deepEqual(await page.evaluate(()=>BlackFridayFeed.getSnapshot().tickets),[{name:'PERSON 0',sales:6,tickets:3}]);
     const restarted=await open();
-    assert.equal(await restarted.page.locator('#bf-raffle-count').textContent(),'4/4');
+    assert.equal(await restarted.page.locator('#bf-raffle-rule').textContent(),'Cada 4 ventas · 4/4');
     await restarted.page.close();
     await page.evaluate(()=>VacationRaffleView.show());
     await page.waitForTimeout(550);
-    assert.equal(await page.evaluate(()=>RaffleReadyOverlay.isActive()),false);
     assert.equal(await page.locator('#vac-ticket-total').textContent(),'3');
+    assert.equal(await page.locator('.vac-rules').count(),0);
+    assert.equal(await page.locator('#vacation-view').evaluate(el=>el.classList.contains('goal-reached')),true);
+    assert.match(await page.locator('#vac-congratulations').textContent(),/Felicidades/);
     await page.evaluate(()=>BlackFridayView.show(true));
     await update(12,1);await checkSlots(4);
-    assert.equal(await page.locator('#bf-raffle-count').textContent(),'1/4');
-    assert.equal(await page.evaluate(()=>RaffleReadyOverlay.isActive()),false);
+    assert.equal(await page.locator('#bf-raffle-rule').textContent(),'Cada 4 ventas · 1/4');
+    assert.equal(await page.evaluate(()=>!document.querySelector('#bf-next-ready').hidden),false);
     await update(12,4,true,true);
-    assert.equal(await page.evaluate(()=>RaffleReadyOverlay.isActive()),false);
+    assert.equal(await page.evaluate(()=>!document.querySelector('#bf-next-ready').hidden),false);
     await update(13,4);
     await page.setViewportSize({width:390,height:844});
-    assert.equal(await page.locator('.rr-lineup').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),1);
+    assert.equal(await page.locator('#bf-next-lineup').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),1);
     assert.equal(await page.locator('.rr-photo').first().evaluate(el=>getComputedStyle(el).height),'100px');
     assert.deepEqual(errors,[]);
-    console.log('PASS: cash 9/10 → snacks 11/12/13; explicit completion; 3/4 → READY; gaps/backlog do not advance groups; prizes/tickets unchanged; restart; 4-person desktop/mobile layouts.');
+    console.log('PASS: cash 9/10 → snacks 11/12/13; explicit completion; 3/4 → READY; gaps/backlog do not advance groups; prizes/tickets unchanged; restart; inline READY banner, full-width celebration tickets, and desktop/mobile layouts.');
+    // Render the actual application with all stylesheet layers at TV and phone sizes.
+    const fs=require('node:fs');
+    await context.route('http://dashboard.test/**',route=>{
+      const pathname=new URL(route.request().url()).pathname;
+      const file=path.join(root,pathname==='/'?'index.html':pathname);
+      try{return route.fulfill({body:fs.readFileSync(file),contentType:file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':file.endsWith('.png')?'image/png':'text/html'});}
+      catch(_){return route.fulfill({status:404,body:''});}
+    });
+    const visual=await context.newPage();
+    await visual.goto('http://dashboard.test/?slide=black-friday');
+    await visual.waitForFunction(()=>document.querySelectorAll('#bf-next-lineup .rr-person').length===4);
+    await visual.evaluate(()=>document.dispatchEvent(new KeyboardEvent('keydown',{code:'Space'})));
+    // Manual navigation stops autoplay; choose recap directly for stable layout checks.
+    await visual.evaluate(()=>BlackFridayView.show(true));
+    await visual.waitForTimeout(400);
+    assert.equal(await visual.locator('#bf-top-bookers .bf-booker').count(),5);
+    assert.equal(await visual.locator('#raffle-ready-overlay').count(),0);
+    assert.equal(await visual.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    await visual.screenshot({path:'/tmp/weekly-recap-desktop.png'});
+    await visual.evaluate(()=>VacationRaffleView.show());
+    await visual.waitForTimeout(200);
+    const widths=await visual.evaluate(()=>({list:document.querySelector('.vac-tickets').getBoundingClientRect().width,view:document.querySelector('#vacation-view').getBoundingClientRect().width}));
+    assert(Math.abs(widths.list-widths.view)<4);
+    assert.equal(await visual.locator('.vac-rules').count(),0);
+    await visual.screenshot({path:'/tmp/tickets-celebration-desktop.png'});
+    await visual.setViewportSize({width:390,height:844});
+    await visual.evaluate(()=>BlackFridayView.show(true));
+    await visual.waitForTimeout(250);
+    assert.equal(await visual.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    await visual.screenshot({path:'/tmp/weekly-recap-mobile.png',fullPage:true});
+    await visual.close();
     await context.close();
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

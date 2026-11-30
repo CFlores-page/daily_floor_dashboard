@@ -1,0 +1,60 @@
+/* Week-end recap and earned-ticket celebration; loaded after legacy themes. */
+#bf-view { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); }
+.bf-recap { display:grid; grid-template-rows:minmax(0,.8fr) minmax(0,1.4fr); gap:14px; min-height:0; min-width:0; }
+.bf-week-recap { justify-content:space-between; }
+.bf-week-metrics { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); align-items:center; gap:18px; }
+.bf-week-metrics > div { min-width:0; }
+.bf-week-metrics span { display:block; color:#d6cbb9; font-size:clamp(12px,1vw,19px); margin-bottom:10px; }
+.bf-week-metrics strong { font-size:clamp(32px,4.1vw,78px); letter-spacing:-.04em; line-height:1; }
+#bf-week-note { color:#e9c77f; font-size:clamp(11px,.95vw,18px); }
+.bf-top-bookers { display:grid; grid-template-rows:repeat(5,minmax(0,1fr)); flex:1; min-height:0; gap:8px; }
+.bf-booker { display:flex; align-items:center; gap:14px; min-width:0; padding:8px 12px; border-left:3px solid var(--unit,#d7a34b); background:linear-gradient(90deg,var(--unit-dark,#292018),#151518); border-radius:6px; }
+.bf-booker-rank { color:var(--unit-light,#ffd575); font-size:clamp(18px,1.7vw,30px); font-weight:900; }
+.bf-booker > strong { flex:1; min-width:0; overflow-wrap:anywhere; font-size:clamp(14px,1.35vw,25px); }
+.bf-booker > div { text-align:right; flex-shrink:0; }
+.bf-booker b { display:block; font-size:clamp(14px,1.3vw,24px); }
+.bf-booker small { display:block; color:#cbc1b0; margin-top:3px; font-size:clamp(10px,.85vw,16px); }
+.bf-next-raffle { overflow:hidden; }
+.bf-next-ready { padding:10px; text-align:center; color:#1b1408; font-weight:900; background:linear-gradient(90deg,#e8a62c,#ffe6a2,#e8a62c); border-radius:5px; font-size:clamp(13px,1.3vw,24px); box-shadow:0 0 18px #ffc64855; }
+.bf-next-ready[hidden] { display:none !important; }
+.bf-next-lineup { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); flex:1; gap:10px; min-height:0; }
+.bf-next-lineup[data-group-size="5"] { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.bf-next-lineup .rr-person { display:flex; flex-direction:column; min-height:0; text-align:center; }
+.bf-next-lineup .rr-photo { flex:1; height:auto; min-height:0; }
+.bf-next-lineup h3 { font-size:clamp(13px,1.1vw,21px); margin:7px 5px 4px; }
+.bf-next-lineup p { font-size:clamp(10px,.8vw,15px); margin-bottom:7px; }
+#vacation-view { grid-template-rows:minmax(0,.8fr) minmax(0,2fr); }
+#vacation-view .vac-bottom { grid-template-columns:minmax(0,1fr); }
+#vacation-view .vac-progress-bottom { grid-template-columns:1fr; }
+#vacation-view .vac-count-wrap strong { font-size:clamp(32px,4vw,68px); }
+#vacation-view .vac-track { margin:5px 14px; height:clamp(24px,3.8vh,44px); }
+#vacation-view.goal-reached .vac-progress { border-color:#ffdb76; box-shadow:0 0 25px #fbbf3844,inset 0 0 25px #e8a62c0c; }
+#vacation-view.goal-reached .vac-track { box-shadow:0 0 20px #ffc64f77; }
+#vacation-view.goal-reached .vac-track-fill { animation:goal-glow 3s ease-in-out infinite; }
+.vac-congratulations { color:#f5d797; font-size:clamp(12px,1.2vw,22px); text-align:center; line-height:1.3; }
+#vac-goal-status { color:#ffdc84; }
+@keyframes goal-glow { 0%,100% { opacity:.78; } 50% { opacity:1; } }
+@media(max-width:1100px) {
+  #bf-view { min-height:780px; }
+  #vacation-view { min-height:780px; grid-template-rows:auto minmax(430px,1fr); }
+  #vacation-view .vac-progress { min-height:260px; }
+}
+@media(max-width:700px) {
+  #bf-view { grid-template-columns:1fr; min-height:0; }
+  .bf-recap { grid-template-rows:auto auto; }
+  .bf-week-recap { min-height:220px; }
+  .bf-top-bookers { min-height:300px; }
+  .bf-next-raffle { min-height:0; }
+  .bf-next-lineup, .bf-next-lineup[data-group-size="5"] { grid-template-columns:1fr; grid-template-rows:none; }
+  .bf-next-lineup .rr-person { display:grid; grid-template-columns:90px minmax(0,1fr); grid-template-rows:1fr 1fr; text-align:left; }
+  .bf-next-lineup .rr-photo { height:100px; grid-row:1/3; }
+  .bf-next-lineup h3 { align-self:end; margin:8px 8px 4px 0; font-size:17px; }
+  .bf-next-lineup p { align-self:start; margin:0 8px 8px 0; font-size:12px; }
+  #vacation-view .vac-count-wrap strong { font-size:42px; }
+}
+@media(prefers-reduced-motion:reduce) { #vacation-view.goal-reached .vac-track-fill { animation:none; } }
+
+#vacation-view .vac-track { position:relative; height:clamp(100px,13vh,155px); }
+#vacation-view .vac-progress-bottom { position:absolute; top:50%; left:0; right:0; transform:translateY(-50%); }
+#vacation-view.goal-reached .vac-count-wrap strong { background:none; -webkit-text-fill-color:#241805; color:#241805; text-shadow:none; }
+#vacation-view.goal-reached #vac-goal-status { color:#241805; font-weight:900; }
