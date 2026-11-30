@@ -1,4 +1,4 @@
-/* Replace the Black Friday slide while its current raffle has five sales. */
+/* Replace the Black Friday slide while its current raffle is READY. */
 (() => {
   "use strict";
   const feed = window.BlackFridayFeed;
@@ -61,17 +61,20 @@
   const visible = id => { const el = document.getElementById(id); return el && !el.hidden; };
   function check() {
     const data = feed.getSnapshot();
-    if (!visible("bf-view") || feed.isStale() || !loaded || !data || data.current.length !== 5 ||
+    if (!visible("bf-view") || feed.isStale() || !loaded || !data || !data.raffle || !data.raffle.ready ||
         visible("maintenance") || visible("sale-event") || window.ArenaLiveCelebration ||
         (window.NewSaleOverlay && window.NewSaleOverlay.isActive())) {
       if (!overlay.hidden) close();
       return;
     }
-    const id = JSON.stringify([data.raffleNumber,data.current,Array.from(people.entries())]);
+    const id = JSON.stringify([data.raffleNumber,data.raffle,data.current,Array.from(people.entries())]);
     if (!overlay.hidden && currentId === id) return;
     close();
     currentId = id;
-    overlay.querySelector(".rr-subtitle").textContent = `Rifa #${data.raffleNumber} · $500 MXN`;
+    overlay.querySelector("h2").textContent = data.raffle.prizeType === "SNACKS"
+      ? "¡LA PRÓXIMA RIFA DE SNACKS ESTÁ LISTA!" : "¡LA SIGUIENTE RIFA ESTÁ LISTA!";
+    overlay.querySelector(".rr-subtitle").textContent = `Rifa #${data.raffleNumber} · ${data.raffle.prizeLabel}`;
+    overlay.dataset.groupSize = data.raffle.groupSize;
     const lineup = overlay.querySelector(".rr-lineup"); lineup.textContent = "";
     data.current.forEach(person => {
       const profile = people.get(key(person.name)) || {};

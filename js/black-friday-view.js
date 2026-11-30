@@ -35,9 +35,9 @@
     </div>
     <div class="bf-right">
       <article class="bf-panel bf-raffle">
-        <div class="bf-heading"><h2>Rifa actual</h2><span class="bf-prize">$500 MXN</span></div>
-        <div class="bf-raffle-caption"><span>Cada 5 ventas = 1 rifa</span><b id="bf-batch-label">Rifa #1</b></div>
-        <div class="bf-raffle-progress"><div id="bf-steps" class="bf-steps" aria-hidden="true"></div><strong id="bf-raffle-count">0/5</strong></div>
+        <div class="bf-heading"><h2 id="bf-raffle-title">Rifa actual</h2><span class="bf-prize" id="bf-prize">—</span></div>
+        <div class="bf-raffle-caption"><span id="bf-raffle-rule">—</span><b id="bf-batch-label">Rifa #1</b></div>
+        <div class="bf-raffle-progress"><div id="bf-steps" class="bf-steps" aria-hidden="true"></div><strong id="bf-raffle-count">—</strong></div>
         <p id="bf-pending" class="bf-pending" role="status"></p>
         <div class="bf-table-wrap"><table class="bf-table"><thead><tr><th>#</th><th>Closer</th><th>Cert#</th><th>Unit</th></tr></thead><tbody id="bf-current-rows"></tbody></table></div>
       </article>
@@ -72,10 +72,11 @@
     if (![weeklySales,goal,fridaySales,raffleNumber].every(Number.isInteger) || weeklySales < 0 || goal < 1 || fridaySales < 0 || raffleNumber < 1) throw Error("Invalid sales counts");
     const pick = type => rows.filter(r => r[0] === type && r[1]);
     const current = pick("CURRENT").map(r => ({name:r[1],unit:r[2],cert:r[3]}));
+    const raffle = window.RaffleState.fromMeta(meta,current,raffleNumber);
     const ranks = pick("RANK").map(r => ({name:r[1],unit:r[2],sales:num(r[4]),amount:num(r[5])}));
     const winners = pick("WINNER").map(r => ({name:r[1],cert:r[3],prize:r[6]}));
     const tickets = pick("TICKET").map(r => ({name:r[1],sales:num(r[4]),tickets:num(r[6])}));
-    return {weeklySales,goal,weeklyVolume:read("WEEKLY_VOLUME"),fridaySales,fridayVolume:read("FRIDAY_VOLUME"),raffleNumber,current,ranks,winners,tickets,totalTickets:tickets.reduce((n,r)=>n+r.tickets,0),fridayStart:meta.get("FRIDAY_START"),fridayEnd:meta.get("FRIDAY_END"),weeklyStart:meta.get("WEEKLY_START"),weeklyEnd:meta.get("WEEKLY_END")};
+    return {weeklySales,goal,weeklyVolume:read("WEEKLY_VOLUME"),fridaySales,fridayVolume:read("FRIDAY_VOLUME"),raffleNumber,raffle,current,ranks,winners,tickets,totalTickets:tickets.reduce((n,r)=>n+r.tickets,0),fridayStart:meta.get("FRIDAY_START"),fridayEnd:meta.get("FRIDAY_END"),weeklyStart:meta.get("WEEKLY_START"),weeklyEnd:meta.get("WEEKLY_END")};
   }
   async function fetchRows(tab, range) {
     const url = `https://docs.google.com/spreadsheets/d/${FEED_ID}/gviz/tq?sheet=${encodeURIComponent(tab)}&range=${range}&headers=0&t=${Date.now()}`;
@@ -136,7 +137,7 @@
     const ranks=Array.from(map.values()).sort((a,b)=>b.sales-a.sales || a.name.localeCompare(b.name));
     const tickets=ranks.filter(r=>r.sales>=2).map(r=>({name:r.name,sales:r.sales,tickets:Math.floor(r.sales/2)}));
     const volume=rows.reduce((n,r)=>n+r.amount,0);
-    return {weeklySales:rows.length,goal:100,weeklyVolume:volume,fridaySales:rows.length,fridayVolume:volume,raffleNumber:1,current:rows.slice(0,5),ranks,winners:[],tickets,totalTickets:tickets.reduce((n,r)=>n+r.tickets,0),fridayStart:"2026-11-27",fridayEnd:"2026-11-27",weeklyStart:"2026-11-23",weeklyEnd:"2026-11-29"};
+    return {weeklySales:rows.length,goal:100,weeklyVolume:volume,fridaySales:rows.length,fridayVolume:volume,raffleNumber:1,raffle:window.RaffleState.fromMeta(new Map(),rows.slice(0,5),1),current:rows.slice(0,5),ranks,winners:[],tickets,totalTickets:tickets.reduce((n,r)=>n+r.tickets,0),fridayStart:"2026-11-27",fridayEnd:"2026-11-27",weeklyStart:"2026-11-23",weeklyEnd:"2026-11-29"};
   }
   function displayName(name) {
     return shortNames.get(nameKey(name)) || String(name || "");
@@ -174,11 +175,19 @@
     $("bf-goal-fill").style.width=clamped+"%";$("bf-goal-fill").parentElement.setAttribute("aria-valuenow",clamped.toFixed(1));
     text("bf-friday-volume",fmt(d.fridayVolume));text("bf-friday-booked",d.fridaySales);
     text("bf-friday-note",d.weeklyStart===d.weeklyEnd?d.weeklyStart:`${d.weeklyStart} — ${d.weeklyEnd}`);
-    text("bf-batch-label",`Rifa #${d.raffleNumber}`);text("bf-raffle-count",`${d.current.length}/5`);
-    text("bf-pending",(stale?"Datos demorados · ":"")+(d.current.length===5?"Lista para sorteo":`${5-d.current.length} venta(s) para el sorteo`));
+    const raffle = d.raffle;
+    text("bf-raffle-title",raffle.prizeType === "SNACKS" ? "Rifa de snacks" : "Rifa actual");
+    text("bf-prize",raffle.prizeLabel);
+    text("bf-raffle-rule",`Cada ${raffle.groupSize} ventas = 1 rifa`);
+    text("bf-batch-label",`Rifa #${d.raffleNumber}`);
+    text("bf-raffle-count",`${raffle.participantCount}/${raffle.groupSize}`);
+    const status = raffle.completed ? "Completada · Esperando el siguiente grupo en Sheets" :
+      raffle.ready ? "Lista para sorteo" : `${raffle.groupSize-raffle.participantCount} venta(s) para el sorteo`;
+    text("bf-pending",(stale?"Datos demorados · ":"")+status);
+    $("bf-pending").dataset.state = raffle.state;
     const steps=$("bf-steps");steps.textContent="";
-    for(let i=0;i<5;i++){const dot=document.createElement("span");dot.textContent=i+1;if(i<d.current.length)dot.className="filled";steps.appendChild(dot);}
-    renderRows("bf-current-rows",d.current,5,false);renderRows("bf-winner-rows",d.winners.slice(-10).reverse(),10,true);renderChart(d.ranks);
+    for(let i=0;i<raffle.groupSize;i++){const dot=document.createElement("span");dot.textContent=i+1;if(i<raffle.participantCount)dot.className="filled";steps.appendChild(dot);}
+    renderRows("bf-current-rows",d.current,raffle.groupSize,false);renderRows("bf-winner-rows",d.winners.slice(-10).reverse(),10,true);renderChart(d.ranks);
   }
   async function refresh() {
     if (busy || window.ArenaLiveCelebration) return;

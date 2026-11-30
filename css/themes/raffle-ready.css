@@ -42,3 +42,5 @@
 .rr-netcenter { position:relative; display:block; flex-shrink:0; overflow:hidden; width:calc(var(--rr-logo-height) * 4.635); height:var(--rr-logo-height); }
 .rr-netcenter img { position:absolute; display:block; width:107.875%; max-width:none; height:auto; left:-3.99%; top:50%; transform:translateY(-50%); }
 .rr-logo-divider { color:#d7a34b; font-size:var(--rr-logo-height); font-weight:300; line-height:1; }
+
+@media(min-width:701px) { #raffle-ready-overlay[data-group-size="4"] .rr-lineup { grid-template-columns:repeat(4,minmax(0,1fr)); } }
