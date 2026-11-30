@@ -42,7 +42,7 @@
       people.clear(); next.forEach((person,name) => people.set(name,person));
       retryAt = Date.now() + 300000;
     } catch (error) { retryAt = Date.now() + 60000; console.warn("Raffle portraits:",error.message); }
-    finally { loaded = true; loading = false; clearTimeout(timeout); }
+    finally { loaded = true; loading = false; clearTimeout(timeout); window.dispatchEvent(new Event("raffle:portraits")); }
   }
   function silhouette(container) {
     container.textContent = "";
@@ -61,6 +61,7 @@
       const person=data.current[i];
       const profile=person ? people.get(key(person.name)) || {} : {};
       const card=document.createElement("article");card.className="rr-person";
+      card.classList.toggle("is-pending",!person);
       const unit=String(person && person.unit || "").toLowerCase();
       card.dataset.unit=["elite","premier","balfer","loyalty"].includes(unit)?unit:"default";
       const photo=document.createElement("div");photo.className="rr-photo";
@@ -71,6 +72,11 @@
       else silhouette(photo);
     }
   }
+  window.RafflePortraits=Object.freeze({mount:(container,name)=>{
+    const person=people.get(key(name));
+    if(person && person.photo && window.PortraitFit) window.PortraitFit.mount(container,person.photo,name,silhouette);
+    else silhouette(container);
+  }});
   loadPeople().then(check);
   setInterval(()=>loadPeople().then(check),60000);
   window.addEventListener("blackfriday:updated",check);

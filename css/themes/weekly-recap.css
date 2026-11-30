@@ -58,3 +58,25 @@
 #vacation-view .vac-progress-bottom { position:absolute; top:50%; left:0; right:0; transform:translateY(-50%); }
 #vacation-view.goal-reached .vac-count-wrap strong { background:none; -webkit-text-fill-color:#241805; color:#241805; text-shadow:none; }
 #vacation-view.goal-reached #vac-goal-status { color:#241805; font-weight:900; }
+
+/* Balanced recap, quiet empty slots, and portrait-backed weekly leaders. */
+.bf-week-metrics { text-align:center; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); padding:12px 0; }
+#bf-week-note { text-align:center; font-weight:800; font-style:italic; font-size:clamp(14px,1.25vw,23px); line-height:1.4; padding:4px 18px; }
+#bf-week-note.is-delayed { font-style:normal; font-size:14px; }
+.bf-next-lineup .rr-person.is-pending { opacity:.28; }
+.bf-booker { position:relative; padding-right:0; overflow:hidden; }
+.bf-booker .bf-booker-stats { text-align:right; }
+.bf-booker b { font-size:clamp(19px,1.8vw,33px); }
+.bf-booker small { font-size:clamp(15px,1.35vw,25px); color:#f3d99f; font-weight:700; }
+.bf-booker .bf-booker-portrait { position:relative; align-self:stretch; width:clamp(70px,7vw,130px); min-height:70px; flex-shrink:0; overflow:hidden; margin:-8px 0 -8px 5px; background:linear-gradient(90deg,transparent,#ffffff08); }
+.bf-booker-photo { position:absolute; top:0; left:0; width:100%; height:100%; }
+.bf-booker-photo .fitted-portrait { position:absolute; max-width:none; transform:scale(2.8); transform-origin:50% 0; }
+.bf-booker-photo .rr-silhouette { height:100%; }
+@media(max-width:700px) {
+  .bf-booker { gap:8px; padding-left:8px; }
+  .bf-booker > strong { font-size:13px; }
+  .bf-booker-rank { font-size:16px; }
+  .bf-booker b { font-size:18px; }
+  .bf-booker small { font-size:14px; }
+  .bf-booker .bf-booker-portrait { width:58px; min-height:68px; margin-left:0; }
+}

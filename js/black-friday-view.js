@@ -28,7 +28,7 @@
       </article>
     </div>
     <article class="bf-panel bf-next-raffle">
-      <div class="bf-heading"><h2>Próxima rifa</h2><span class="bf-prize" id="bf-prize">—</span></div>
+      <div class="bf-heading"><h2>Próxima rifa</h2></div>
       <div class="bf-raffle-caption"><span id="bf-raffle-rule">—</span><b id="bf-batch-label">—</b></div>
       <p id="bf-next-ready" class="bf-next-ready" hidden>¡LA PRÓXIMA RIFA ESTÁ LISTA!</p>
       <div id="bf-next-lineup" class="bf-next-lineup"></div>
@@ -131,15 +131,20 @@
     return shortNames.get(nameKey(name)) || String(name || "");
   }
   function renderBookers(ranks) {
-    const list = $("bf-top-bookers"); list.textContent = "";
+    const list = $("bf-top-bookers");
+    list.querySelectorAll(".bf-booker-photo").forEach(box=>{if(window.PortraitFit)window.PortraitFit.clear(box);});
+    list.textContent = "";
     ranks.slice(0,5).forEach((person,i) => {
       const row = document.createElement("article"); row.className = "bf-booker"; row.dataset.unit = key(person.unit);
       const rank = document.createElement("span"); rank.className="bf-booker-rank";rank.textContent=String(i+1).padStart(2,"0");
       const name = document.createElement("strong");name.textContent=displayName(person.name);name.title=person.name;
-      const stats = document.createElement("div");
+      const stats = document.createElement("div"); stats.className="bf-booker-stats";
       const count = document.createElement("b");count.textContent=`${person.sales} ${person.sales===1?"venta":"ventas"}`;
       const amount = document.createElement("small");amount.textContent=fmt(person.amount);
-      stats.append(count,amount); row.append(rank,name,stats);list.append(row);
+      const portrait=document.createElement("div");portrait.className="bf-booker-portrait";
+      const photo=document.createElement("div");photo.className="bf-booker-photo";portrait.append(photo);
+      stats.append(count,amount); row.append(rank,name,stats,portrait);list.append(row);
+      if(window.RafflePortraits)window.RafflePortraits.mount(photo,person.name);
     });
     if (!ranks.length) list.textContent="Aún no hay ventas registradas esta semana.";
   }
@@ -151,10 +156,10 @@
     const d=snapshot, raffle=d.raffle;
     text("bf-week-volume",fmt(d.weeklyVolume));
     text("bf-week-sales",d.weeklySales);
-    text("bf-week-note",stale?"Datos demorados · Mostrando el último resumen disponible":"Cada venta cuenta. ¡Gracias por una gran semana, equipo!");
+    $("bf-week-note").classList.toggle("is-delayed",stale);
+    text("bf-week-note",stale?"Datos demorados · Mostrando el último resumen disponible":"“Cada venta cuenta. ¡Gracias por una gran semana, equipo!”");
     text("bf-friday-note",d.weeklyStart===d.weeklyEnd?d.weeklyStart:`${d.weeklyStart} — ${d.weeklyEnd}`);
     renderBookers(d.ranks);
-    text("bf-prize",raffle.prizeLabel);
     text("bf-raffle-rule",`Cada ${raffle.groupSize} ventas · ${raffle.participantCount}/${raffle.groupSize}`);
     text("bf-batch-label",`Rifa #${d.raffleNumber}`);
     text("bf-pending",(stale?"Datos demorados · ":"")+(raffle.completed?"Completada · Esperando el siguiente grupo en Sheets":raffle.ready?"Participantes listos para el sorteo":`${raffle.groupSize-raffle.participantCount} venta(s) para la próxima rifa`));
@@ -200,6 +205,7 @@
     return true;
   }
   window.BlackFridayView = Object.freeze({show, isUnlocked});
+  window.addEventListener("raffle:portraits",()=>{if(snapshot&&!view.hidden)renderBookers(snapshot.ranks);});
   refreshNames();
   setInterval(refreshNames, 5 * 60 * 1000);
   refresh();

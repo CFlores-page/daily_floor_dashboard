@@ -59,20 +59,20 @@ function rows(){
     // Only Sheets advancing the active group advances the displayed raffle.
     await update(10,5);await checkSlots(5);
     assert.equal(await page.locator('.rr-person p').first().textContent(),'CERT-46');
-    assert.match(await page.locator('#bf-prize').textContent(),/500 MXN/);
+    assert.equal(await page.locator('#bf-prize').count(),0);
     await update(10,5,true,true);
     await update(11,3);await checkSlots(4);
     assert.equal(await page.locator('#bf-raffle-rule').textContent(),'Cada 4 ventas · 3/4');
     assert.equal(await page.evaluate(()=>!document.querySelector('#bf-next-ready').hidden),false);
-    assert.equal(await page.locator('#bf-prize').textContent(),'Snacks');
+
     assert.equal(await page.locator('.rr-person h3').last().textContent(),'Próximo participante');
     await update(11,4);await checkSlots(4);
     assert.equal(await page.locator('.rr-person').count(),4);
-    assert.match(await page.locator('#bf-prize').textContent(),/Snacks/);
+
     assert.match(await page.locator('#bf-next-ready').textContent(),/SNACKS/);
     assert.equal(await page.locator('.rr-person p').first().textContent(),'CERT-51');
     assert.equal(await page.locator('#bf-next-lineup').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),2);
-    assert.equal(await page.locator('.rr-silhouette').count(),4);
+    assert.equal(await page.locator('#bf-next-lineup .rr-silhouette').count(),4);
     fixtures.total=1000;await update(11,4);
     assert.equal(await page.locator('#bf-batch-label').textContent(),'Rifa #11');
     assert.equal(await page.evaluate(()=>BlackFridayFeed.getSnapshot().winners[0].prize),'$500 Pesos');
@@ -116,6 +116,12 @@ function rows(){
     await visual.evaluate(()=>BlackFridayView.show(true));
     await visual.waitForTimeout(400);
     assert.equal(await visual.locator('#bf-top-bookers .bf-booker').count(),5);
+    await visual.waitForFunction(()=>document.querySelectorAll('.bf-booker-photo svg').length===5);
+    assert.equal(await visual.locator('#bf-prize').count(),0);
+    const portrait=await visual.locator('.bf-booker-portrait').first().boundingBox();
+    const head=await visual.locator('.bf-booker-photo svg circle').first().boundingBox();
+    assert(head.y>=portrait.y && head.y+head.height<=portrait.y+portrait.height);
+    assert.equal(await visual.locator('#bf-week-note').evaluate(el=>getComputedStyle(el).textAlign),'center');
     assert.equal(await visual.locator('#raffle-ready-overlay').count(),0);
     assert.equal(await visual.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     await visual.screenshot({path:'/tmp/weekly-recap-desktop.png'});
