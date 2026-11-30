@@ -70,7 +70,7 @@
 .bf-booker small { font-size:clamp(15px,1.35vw,25px); color:#f3d99f; font-weight:700; }
 .bf-booker .bf-booker-portrait { position:relative; align-self:stretch; width:clamp(70px,7vw,130px); min-height:70px; flex-shrink:0; overflow:hidden; margin:-8px 0 -8px 5px; background:linear-gradient(90deg,transparent,#ffffff08); }
 .bf-booker-photo { position:absolute; top:0; left:0; width:100%; height:100%; }
-.bf-booker-photo .fitted-portrait { position:absolute; max-width:none; transform:scale(2.8); transform-origin:50% 0; }
+.bf-booker-photo .fitted-portrait { position:absolute; max-width:none; }
 .bf-booker-photo .rr-silhouette { height:100%; }
 @media(max-width:700px) {
   .bf-booker { gap:8px; padding-left:8px; }

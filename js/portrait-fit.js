@@ -142,15 +142,18 @@
       const zoom = Math.max(0.5, Math.min(2, number(options.zoom, 1)));
       const x = Math.max(-0.5, Math.min(0.5, number(options.x, 0)));
       const y = Math.max(-0.5, Math.min(0.5, number(options.y, 0)));
+      const headCrop = container.dataset.portraitCrop === "head";
       const scale =
         Math.min(
           Math.max(1, width - 32) / (bounds.width * naturalWidth),
-          Math.max(1, height - 14) / (bounds.height * naturalHeight),
+          Math.max(1, height - 14) / (bounds.height * naturalHeight * (headCrop ? 0.32 : 1)),
         ) * zoom;
       img.style.width = `${naturalWidth * scale}px`;
       img.style.height = `${naturalHeight * scale}px`;
       img.style.left = `${(width - bounds.width * naturalWidth * scale) / 2 - bounds.x * naturalWidth * scale + x * width}px`;
-      img.style.top = `${height - bounds.height * naturalHeight * scale - bounds.y * naturalHeight * scale + y * height}px`;
+      img.style.top = headCrop
+        ? `${height * 0.5 - (bounds.y + bounds.height * 0.13) * naturalHeight * scale + y * height}px`
+        : `${height - bounds.height * naturalHeight * scale - bounds.y * naturalHeight * scale + y * height}px`;
       container.dataset.fit = bounds.mode;
     }
     function refresh() {

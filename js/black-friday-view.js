@@ -142,7 +142,7 @@
       const count = document.createElement("b");count.textContent=`${person.sales} ${person.sales===1?"venta":"ventas"}`;
       const amount = document.createElement("small");amount.textContent=fmt(person.amount);
       const portrait=document.createElement("div");portrait.className="bf-booker-portrait";
-      const photo=document.createElement("div");photo.className="bf-booker-photo";portrait.append(photo);
+      const photo=document.createElement("div");photo.className="bf-booker-photo";photo.dataset.portraitCrop="head";portrait.append(photo);
       stats.append(count,amount); row.append(rank,name,stats,portrait);list.append(row);
       if(window.RafflePortraits)window.RafflePortraits.mount(photo,person.name);
     });
