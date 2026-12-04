@@ -1,0 +1,19 @@
+const {chromium}=require('playwright');
+const fs=require('fs'),http=require('http'),path=require('path'),assert=require('assert');
+const root=path.resolve(__dirname,'..');
+const server=http.createServer((req,res)=>{try{let f=path.join(root,new URL(req.url,'http://localhost').pathname);if(f.endsWith('/'))f+='index.html';res.setHeader('Content-Type',f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':'text/html');res.end(fs.readFileSync(f));}catch(e){res.writeHead(404).end();}});
+(async()=>{await new Promise(r=>server.listen(5510,r));const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});try{
+const p=await browser.newPage();let second=false,roster=false;const errors=[];p.on('pageerror',e=>errors.push(e.message));
+await p.addInitScript(()=>{const original=window.setInterval;window.setInterval=(fn,ms,...args)=>{if(ms===10000&&!window.testRefresh)window.testRefresh=fn;return original(fn,ms,...args);};});
+await p.route('https://drive.google.com/**',r=>r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="120" height="240"><rect width="120" height="240" fill="orange"/></svg>'}));
+await p.route('https://docs.google.com/spreadsheets/**',async r=>{const u=new URL(r.request().url()),tab=u.searchParams.get('sheet');let rows=[];
+if(tab==='AGENT_INFORMATION'){assert(u.pathname.includes('1YTc-LgBdoQYeR1tihnbApF8HDYcvNs1E-aeTn1-cx5k'));roster=true;rows=[['TEST CLOSÉR','Test Short','https://drive.google.com/file/d/test-photo/view']];}
+else if(tab==='TODAY'){assert(u.pathname.includes('1x8nGAfiI9bmz5G-35uQXWIoBV91CF8VqlUwc05aX8Rg'));switch(u.searchParams.get('range')){case'E1':rows=[[second]];break;case'E2':rows=[[false]];break;case'B2:B4':rows=[[second?1:0],[second?499:0],[second?499:0]];break;case'A7:A11':rows=[['Top closer'],['OTHER PERSON'],[''],[''],['ELITE']];break;case'A13:E22':{const d=new Date(Date.now()-5*3600000-60000);rows=second?[[`Date(${d.getUTCFullYear()},${d.getUTCMonth()},${d.getUTCDate()},${d.getUTCHours()},${d.getUTCMinutes()},${d.getUTCSeconds()})`,'ELITE','TEST-CERT',' test  closer ',499]]:[];break;}case'H2:I6':rows=[['ELITE',second?499:0]];break;}}
+const body='google.visualization.Query.setResponse('+JSON.stringify({status:'ok',table:{cols:[],rows:rows.map(row=>({c:row.map(v=>({v}))}))}})+');';await r.fulfill({body,contentType:'text/javascript'});});
+await p.goto('http://localhost:5510');await p.waitForFunction(()=>document.querySelector('#status').textContent.startsWith('Updated'));assert(roster);second=true;await p.evaluate(()=>{window.testRefresh();});await p.waitForFunction(()=>{const el=document.querySelector('.ns-photo');return el&&!el.hidden&&el.naturalWidth>0;});assert((await p.locator('.ns-photo').getAttribute('src')).includes('test-photo'));assert.equal(await p.locator('.ns-name').textContent(),' test  closer ');await p.waitForFunction(()=>document.querySelector('.transaction h3')?.textContent==='Test Short');assert.equal(await p.locator('.transaction-cert').textContent(),'Cert: TEST-CERT');assert.equal(await p.locator('#bf-view, #vacation-view, .mobile-slide-nav').count(),0);
+assert.equal(await p.locator('.bf-logo').count(),0);
+assert.equal(await p.locator('.ns-kicker').textContent(),'NETCENTER · SALES FLOOR');
+assert.equal(await p.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()),'#07111f');
+for(const width of [1920,1366,390]){await p.setViewportSize({width,height:width===390?844:1080});assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}
+assert.deepEqual(errors,[]);console.log('PASS: daily-only blue dashboard, live sale animation with portrait, short names/certificates, and TV/laptop/mobile widths.');
+}finally{await browser.close();server.close();}})().catch(e=>{console.error(e);process.exitCode=1;server.close();});

@@ -106,7 +106,12 @@ function rows(){
     await context.route('http://dashboard.test/**',route=>{
       const pathname=new URL(route.request().url()).pathname;
       const file=path.join(root,pathname==='/'?'index.html':pathname);
-      try{return route.fulfill({body:fs.readFileSync(file),contentType:file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':file.endsWith('.png')?'image/png':'text/html'});}
+      try{
+        let body=fs.readFileSync(file);
+        // Exercise the archived seasonal bundle explicitly; production index is daily-only.
+        if(file.endsWith('index.html')) body=body.toString().replace('./css/new-sale.css?v=1','./css/themes/Black_Friday.css?v=1').replace('./js/new-sale.js?v=1','./js/themes/Black_Friday.js?v=1');
+        return route.fulfill({body,contentType:file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':file.endsWith('.png')?'image/png':'text/html'});
+      }
       catch(_){return route.fulfill({status:404,body:''});}
     });
     const visual=await context.newPage();

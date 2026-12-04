@@ -740,7 +740,7 @@
   if (window.ArenaPreview.enabled) {
     text(
       "mode-label",
-      "STAGING PREVIEW · sample data · N: next sample sale · Space: next tab · R: reset",
+      "STAGING PREVIEW · sample data · N: next sample sale · R: reset",
     );
     document.addEventListener("keydown", (e) => {
       if (e.code === "KeyN") {

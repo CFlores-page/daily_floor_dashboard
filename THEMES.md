@@ -9,7 +9,9 @@ entry point in `js/themes/`:
 | Día de Muertos | `Dia_de_Muertos.css` | `Dia_de_Muertos.js` |
 | Halloween | `Halloween.css` | `Halloween.js` |
 
-The current `index.html` loads only the Black Friday theme. This theme includes
+The current `index.html` uses the standard blue daily dashboard and loads no
+seasonal theme. Its shared `css/new-sale.css` and `js/new-sale.js` retain the
+sale broadcast animation. The Black Friday theme is archived but available; it includes
 the current Cyber Monday branding, sale broadcast card, raffle metadata,
 recap, vacation tickets, roster portraits, mobile controls, slideshow, effects,
 and Samsung compatibility fixes. Named section comments preserve the original
