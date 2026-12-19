@@ -255,7 +255,7 @@
       "E2",
       "B2:B4",
       "A7:A11",
-      "A13:E22",
+      "A13:F22",
       "H2:I6",
       "K2:P8",
       "L9:P9",
@@ -397,6 +397,30 @@
     void hero.offsetWidth;
     if (state.initialized) hero.classList.add("reveal");
   }
+  // Browser audio becomes available after a click or keypress.
+  let audio;
+  function unlockAudio() {
+    if (!window.AudioContext) return;
+    try {
+      audio = audio || new AudioContext();
+      audio.resume().catch(() => {});
+    } catch (_) { /* Silent displays still show the card. */ }
+  }
+  window.addEventListener("pointerdown", unlockAudio);
+  window.addEventListener("keydown", unlockAudio);
+  function paymentChime() {
+    if (!audio || audio.state !== "running") return;
+    const tone = audio.createOscillator();
+    const gain = audio.createGain();
+    const t = audio.currentTime;
+    tone.frequency.value = 660;
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(0.035, t + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+    tone.connect(gain).connect(audio.destination);
+    tone.start(t);
+    tone.stop(t + 0.43);
+  }
   function saleFromRow(row) {
     return {
       key: JSON.stringify([row[0], row[1], row[2]]),
@@ -405,6 +429,7 @@
       name: String(row[3] || "Unknown closer"),
       cert: String(row[2] || ""),
       amount: numeric(row[4]),
+      status: String(row[5] || "").trim().toUpperCase(),
     };
   }
   function renderTimeline() {
@@ -442,7 +467,13 @@
       certificate.className = "transaction-cert";
       certificate.textContent = sale.cert ? `Cert: ${sale.cert}` : "";
       certificate.title = sale.cert;
-      card.append(top, name, certificate, amount);
+      const label = document.createElement("div");
+      label.className = "activity-kind";
+      card.dataset.kind = sale.status === "BOOKED" ? "sale" :
+        sale.status === "FOLLOW UP" ? "payment" : "unknown";
+      label.textContent = { sale: "NEW SALE", payment: "ADDITIONAL PAYMENT",
+        unknown: "TRANSACTION" }[card.dataset.kind];
+      card.append(label, top, name, certificate, amount);
       timeline.append(card);
     });
   }
@@ -552,7 +583,11 @@
     // Keep the latest timestamp; updateTimer gates it to today's results on every tick.
     state.latest = latest || null;
     updateTimer();
-    const newSales = rows.filter((s) => !state.seen.has(s.key));
+    const arrivals = rows.filter(s => !state.seen.has(s.key) && s.date &&
+      dayKey(s.date) === dayKey(new Date()));
+    if (state.initialized && !snapshot.maintenance &&
+        arrivals.some(s => s.status === "FOLLOW UP")) paymentChime();
+    const newSales = arrivals.filter(s => s.status === "BOOKED");
     if (state.initialized && !snapshot.maintenance && snapshot.hasSales) {
       state.queue.push(
         ...newSales
@@ -594,7 +629,7 @@
   function updateTimer() {
     const caption = $("timer-caption");
     const timer = $("elapsed");
-    caption.textContent = "Since last sale";
+    caption.textContent = "Since last activity";
     timer.removeAttribute("title");
     if (
       !state.latest ||
@@ -640,7 +675,7 @@
     const pending = snapshot.sales.map(row => ({
       ...saleFromRow(row), cert: String(row[2] || "")
     })).filter(sale => {
-      if (known.has(sale.key) || !sale.date ||
+      if (sale.status !== "BOOKED" || known.has(sale.key) || !sale.date ||
           dayKey(sale.date) !== dayKey(new Date())) return false;
       known.add(sale.key);
       return true;
