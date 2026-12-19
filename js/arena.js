@@ -432,7 +432,17 @@
       status: String(row[5] || "").trim().toUpperCase(),
     };
   }
+  // Reserve the full timestamp even when it includes a previous day's date.
+  const headerFit = new ResizeObserver(entries => {
+    for (const {target, contentRect} of entries) {
+      const label = target.firstElementChild;
+      const available = contentRect.width - target.lastElementChild.offsetWidth - 7;
+      if (available > 0) label.style.transform =
+        "scaleX(" + Math.min(1, available / Math.ceil(label.offsetWidth + 1)) + ")";
+    }
+  });
   function renderTimeline() {
+    headerFit.disconnect();
     const timeline = $("timeline");
     timeline.textContent = "";
     if (!state.sales.length) {
@@ -451,7 +461,11 @@
       top.className = "transaction-top";
       const unit = document.createElement("span");
       unit.className = "unit-name";
-      unit.textContent = sale.unit;
+      card.dataset.kind = sale.status === "BOOKED" ? "sale" :
+        sale.status === "FOLLOW UP" ? "payment" : "unknown";
+      const kind = { sale: "NEW SALES", payment: "ADDITIONAL PAYMENT",
+        unknown: "TRANSACTION" }[card.dataset.kind];
+      unit.textContent = sale.unit.toUpperCase() + " - " + kind;
       const date = document.createElement("span");
       date.textContent =
         (sale.date && dayKey(sale.date) !== dayKey(new Date())
@@ -467,13 +481,8 @@
       certificate.className = "transaction-cert";
       certificate.textContent = sale.cert ? `Cert: ${sale.cert}` : "";
       certificate.title = sale.cert;
-      const label = document.createElement("div");
-      label.className = "activity-kind";
-      card.dataset.kind = sale.status === "BOOKED" ? "sale" :
-        sale.status === "FOLLOW UP" ? "payment" : "unknown";
-      label.textContent = { sale: "NEW SALE", payment: "ADDITIONAL PAYMENT",
-        unknown: "TRANSACTION" }[card.dataset.kind];
-      card.append(label, top, name, certificate, amount);
+      card.append(top, name, certificate, amount);
+      headerFit.observe(top);
       timeline.append(card);
     });
   }

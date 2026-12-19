@@ -435,14 +435,20 @@ p {
 .transaction-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  font-size: 13px;
-  color: var(--muted);
+  font-size: clamp(11px, .78vw, 16px);
+  position: relative;
+  color: var(--unit-light);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .transaction-top .unit-name {
-  color: var(--unit-light);
+  position: absolute;
+  left: 0;
+  transform-origin: left center;
   font-weight: 700;
-  letter-spacing: 0.8px;
+}
+.transaction-top > span:last-child {
+  margin-left: auto;
 }
 .transaction h3 {
   font-size: 21px;
@@ -916,13 +922,6 @@ p {
   .transaction {
     padding: 12px;
   }
-  .transaction-top {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .transaction-top > span + span {
-    margin-top: 5px;
-  }
   .transaction h3 {
     font-size: 17px;
     margin: 8px 0;
@@ -953,19 +952,13 @@ p {
   line-height:1.2; margin:2px 0 4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
 
-/* Keep unit identity separate from transaction type. */
 .transaction[data-kind] {
-  --activity: #bfd0dd;
-  border-top-color: var(--activity);
   padding: 7px 12px;
   display: flex;
   flex-direction: column;
   justify-content: space-evenly;
   overflow: hidden;
 }
-.transaction[data-kind="sale"] { --activity: #61efad; }
-.transaction[data-kind="payment"] { --activity: #74c6ff; background: linear-gradient(115deg,#103455,#101d2b); }
-.activity-kind { color: var(--activity); font-size: clamp(11px,.82vw,16px); font-weight: 800; letter-spacing: .055em; }
 .transaction[data-kind] h3, .transaction[data-kind] .transaction-cert { margin: 0; }
 .transaction[data-kind="payment"].new-entry { animation: payment-in .45s ease-out; }
 @keyframes payment-in { from { opacity: .5; transform: translateY(4px); } }
@@ -974,5 +967,4 @@ p {
   .transaction[data-kind] strong { font-size: 22px; }
   .transaction[data-kind] h3 { font-size: 16px; }
   .transaction[data-kind] .transaction-top { font-size: 11px; }
-  .transaction[data-kind] .transaction-top > span + span { margin: 0; }
 }
