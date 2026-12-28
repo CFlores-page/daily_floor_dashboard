@@ -1,29 +1,30 @@
-# Midnight 2027 — seasonal Sales Arena reskin
+# Midnight 2027 — Sales Arena theme
 
-This is a purely visual theme for the existing `index.html` Sales Arena. No data-fetching, Google Sheet ranges, sale-event queue, leaderboard math, or closer portrait behavior is modified.
+Visual-only New Year reskin for the live `index.html` Sales Arena. No data adapter, Google Sheet ranges, event queue, standings calculations, or portrait behavior are modified.
 
-## Schedule and preview
+## Activation and rollback
 
-- Active in the **America/Mexico_City** timezone from **December 29, 2026 through January 4, 2027**, inclusive.
-- Use `index.html?preview=1&newyear=1` for sample data with the seasonal theme forced on.
-- Use `index.html?newyear=0` to disable the theme temporarily.
-- It switches off automatically on January 5, 2027; no merge/revert needed.
+- **Active immediately by default** once this branch is deployed to the hosting branch.
+- **No automatic expiration.** The theme persists until manually disabled or reverted.
+- `index.html?preview=1` displays fixture data with the theme enabled; press **Space** to simulate the next sale.
+- `index.html?newyear=0` temporarily disables the theme in the current browser, without changing the deployed code. Remove the parameter to restore the theme.
+- `index.html?newyear=1` explicitly forces it on.
+- **Permanent rollback:** revert the merge commit or remove the two theme imports from `index.html`.
 
 ## Design constraints
 
-- Original Netcenter logo, Sales floor text, date, feed status and header layout stay unchanged.
-- Gold is an accent for the holiday, never a replacement for Elite blue, Premier peach, Balfer green or Loyalty lavender.
-- Sale celebration retains the existing **five-second** timing. CSS-only decorative sparks do not affect the sale queue.
-- No external assets, fonts, animation libraries, or additional requests.
-- Reduced-motion preference removes the spark animation.
-- CSS is scoped to `.new-year-2027` so ordinary appearance remains unchanged outside the date window.
+- Netcenter logo, Sales floor header, date, feed status and layout remain unchanged. No “MIDNIGHT 2027” slogan is added to the header.
+- Champagne gold is decorative; Elite blue, Premier peach, Balfer green, and Loyalty lavender retain their original team identities.
+- New-sale display still lasts five seconds and preserves existing deduplication and queue logic.
+- No additional external requests, fonts, canvas rendering, or animation libraries.
+- Reduced-motion preference hides sparkle animation.
 
-## Review checklist
+## Verification
 
-1. Preview at 1920×1080 and 1366×768; confirm full KPI figures and five recent-sale cards remain visible.
-2. In sample mode, press Space to trigger the next sale; verify sparkle appears only for a new sale and exits with the existing event.
-3. Verify four unit colors, relative bar lengths, closer picture, and overlays are unchanged.
-4. Check `?newyear=0`, `?newyear=1`, and the automatic date window.
-5. Validate on the actual Samsung Tizen/Chromium 85 device before merging to production.
+1. View live/sample mode at 1920×1080 and 1366×768, checking scoreboard, unit bars and recent-sale cards.
+2. Simulate new sales with **Space** in sample mode; confirm event returns to the timeline.
+3. Verify the top closer image and names are not obscured.
+4. Test `?newyear=0` and `?newyear=1`.
+5. Validate actual Samsung Tizen TV display and GitHub Pages deployment.
 
-**Note:** The source timestamp compensation in `js/arena.js` remains unchanged and should be independently removed when the source clock is repaired.
+**Existing source timestamp correction** in `js/arena.js` is unchanged.
