@@ -1,0 +1,158 @@
+/*
+ * Sales Arena | Midnight 2027
+ * Scoped to .new-year-2027; normal theme is unaffected outside the season.
+ * No unit palette overrides, external assets, or dashboard data changes.
+ */
+body.new-year-2027 {
+  --ny-gold: #e8c782;
+  --ny-gold-light: #f5dfa9;
+  --ny-silver: #bdcadb;
+  --ny-line: rgba(232, 199, 130, 0.42);
+  background: #080f20;
+}
+.new-year-2027 .arena {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 52% -15%, rgba(180, 144, 77, 0.13), transparent 52%),
+    radial-gradient(ellipse at 95% 80%, rgba(40, 76, 125, 0.21), transparent 47%),
+    linear-gradient(135deg, #080f20 0%, #101d33 53%, #080f20 100%);
+}
+/* Text remains above all ornamental layers. */
+.new-year-2027 .masthead {
+  position: relative;
+  border-bottom: 1px solid var(--ny-line);
+  box-shadow: 0 2px 0 rgba(232, 199, 130, 0.08);
+}
+.new-year-2027 .masthead::before,
+.new-year-2027 .masthead::after {
+  content: "";
+  position: absolute;
+  bottom: 6px;
+  width: 90px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--ny-gold), transparent);
+  opacity: .6;
+  pointer-events: none;
+}
+.new-year-2027 .masthead::before { left: 0; }
+.new-year-2027 .masthead::after { right: 0; }
+.new-year-2027 .brand > span {
+  color: #f3f5f8;
+  border-left-color: var(--ny-line);
+}
+.new-year-2027 .header-meta #status {
+  border-left-color: var(--ny-line);
+}
+.new-year-2027 .header-meta #status.stale { color: #f6b26b; }
+.new-year-2027 .scoreboard {
+  border-bottom-color: var(--ny-line);
+}
+.new-year-2027 .floor-total h1 {
+  color: var(--ny-gold-light);
+  letter-spacing: 1.7px;
+}
+.new-year-2027 .floor-total #volume {
+  color: #f5dfa9;
+  text-shadow: 0 0 26px rgba(232, 199, 130, .13), 0 2px 0 rgba(0,0,0,.25);
+}
+.new-year-2027 .floor-total p { color: var(--ny-silver); }
+.new-year-2027 .score { border-left-color: rgba(232, 199, 130, .28); }
+.new-year-2027 .score span { color: var(--ny-silver); }
+.new-year-2027 .score strong { text-shadow: 0 0 18px rgba(232,199,130,.08); }
+/* Standings retain the original four unit colors, rankings and lengths. */
+.new-year-2027 .lane {
+  border-top-color: rgba(232,199,130,.25);
+  border-right-color: rgba(232,199,130,.15);
+  border-bottom-color: rgba(232,199,130,.25);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+}
+.new-year-2027 .section-heading h2 { color: #f6f7fa; }
+.new-year-2027 .section-heading > span { color: var(--ny-gold); }
+.new-year-2027 .track { background: rgba(244,231,204,.11); }
+.new-year-2027 .spotlight {
+  isolation: isolate;
+  box-shadow: 0 0 28px rgba(232,199,130,.11), inset 0 0 30px rgba(232,199,130,.035);
+}
+.new-year-2027 .spotlight::before {
+  content: "";
+  position: absolute;
+  top: -30%;
+  left: 19%;
+  width: 62%;
+  height: 110%;
+  background: linear-gradient(180deg, rgba(245,223,169,.13), rgba(245,223,169,.025) 42%, transparent 83%);
+  clip-path: polygon(47% 0, 53% 0, 100% 100%, 0 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+.new-year-2027 .spotlight::after {
+  content: "✦";
+  position: absolute;
+  right: 18px;
+  top: 14px;
+  color: var(--ny-gold);
+  font-size: 24px;
+  opacity: .65;
+  text-shadow: 0 0 17px rgba(232,199,130,.35);
+  pointer-events: none;
+}
+.new-year-2027 .spotlight-heading { color: #fff; }
+.new-year-2027 .unit-watermark { opacity: .12; }
+.new-year-2027 .hero-footer {
+  box-shadow: 0 -9px 24px rgba(0,0,0,.14);
+}
+.new-year-2027 .activity {
+  border-top-color: var(--ny-line);
+  border-bottom-color: var(--ny-line);
+}
+.new-year-2027 .transaction {
+  box-shadow: inset 0 1px 0 rgba(232,199,130,.11);
+}
+.new-year-2027 .footer { color: var(--ny-silver); }
+.new-year-2027 .footer > span:first-child { color: var(--ny-gold); }
+/* Celebratory overlay is decorative only; the existing sale queue/timer wins. */
+.new-year-2027 .sale-event {
+  isolation: isolate;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(232,199,130,.25);
+}
+.new-year-2027 .sale-event::before,
+.new-year-2027 .sale-event::after {
+  content: "✦  ·  ✧  ·  ✦  ·  ✧  ·  ✦";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  white-space: nowrap;
+  color: #f5dfa9;
+  opacity: 0;
+  letter-spacing: 20px;
+  font-size: 34px;
+  animation: ny-sparkle 1.35s ease-out .12s 1 both;
+}
+.new-year-2027 .sale-event::before { top: 7%; right: -8%; }
+.new-year-2027 .sale-event::after {
+  content: "✧  ·  ✦  ·  ✧  ·  ✦";
+  bottom: 10%;
+  left: 3%;
+  font-size: 23px;
+  animation-delay: .30s;
+}
+@keyframes ny-sparkle {
+  0% { transform: translateY(22px) scale(.92); opacity: 0; }
+  30% { opacity: .65; }
+  100% { transform: translateY(-30px) scale(1.08); opacity: 0; }
+}
+.new-year-2027 .event-kicker { text-shadow: 0 0 12px rgba(232,199,130,.22); }
+.new-year-2027 .announcement { border-top: 1px solid var(--ny-line); }
+/* Honor the existing maintenance and feed-error states without gold masking. */
+.new-year-2027 .maintenance { background: #080f20; }
+@media (max-width: 1100px) {
+  .new-year-2027 .masthead::before,
+  .new-year-2027 .masthead::after { width: 34px; }
+  .new-year-2027 .spotlight::after { font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .new-year-2027 .sale-event::before,
+  .new-year-2027 .sale-event::after { animation: none !important; display: none; }
+}
