@@ -156,3 +156,276 @@ body.new-year-2027 {
   .new-year-2027 .sale-event::before,
   .new-year-2027 .sale-event::after { animation: none !important; display: none; }
 }
+
+
+/* =====================================================================
+   MIDNIGHT 2027 — PASS 2: Festive atmosphere
+   Decorative only. Sales ranking, labels, colors, portraits and timing
+   are owned by the existing dashboard and new-sale scripts.
+   ===================================================================== */
+
+/* Layer low-cost, sparse twinkling specks under all dashboard content.
+   The arena itself stays visible when the TV has no backdrop-filter. */
+.new-year-2027 .arena::before,
+.new-year-2027 .arena::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-repeat: no-repeat;
+}
+.new-year-2027 .arena::before {
+  background-image:
+    radial-gradient(circle, rgba(245,223,169,.56) 0 1px, transparent 2px),
+    radial-gradient(circle, rgba(245,223,169,.35) 0 2px, transparent 3px),
+    radial-gradient(circle, rgba(245,223,169,.42) 0 1px, transparent 2px),
+    radial-gradient(circle, rgba(245,223,169,.26) 0 2px, transparent 3px),
+    radial-gradient(circle, rgba(245,223,169,.4) 0 1px, transparent 2px),
+    radial-gradient(circle, rgba(245,223,169,.33) 0 1px, transparent 2px);
+  background-position: 7% 18%, 31% 39%, 57% 12%, 79% 68%, 94% 20%, 19% 81%;
+  background-size: 10px 10px, 12px 12px, 10px 10px, 12px 12px, 10px 10px, 10px 10px;
+  animation: ny-ambient-shimmer 12s ease-in-out infinite;
+}
+.new-year-2027 .arena::after {
+  background-image:
+    radial-gradient(circle, rgba(245,223,169,.5) 0 1px, transparent 2px),
+    radial-gradient(circle, rgba(245,223,169,.4) 0 1px, transparent 2px),
+    radial-gradient(circle, rgba(245,223,169,.3) 0 1px, transparent 2px),
+    radial-gradient(circle, rgba(245,223,169,.4) 0 1px, transparent 2px);
+  background-position: 14% 57%, 48% 74%, 74% 24%, 88% 88%;
+  background-size: 10px 10px;
+  animation: ny-ambient-shimmer 17s ease-in-out -6s infinite reverse;
+}
+@keyframes ny-ambient-shimmer {
+  0%,100% { opacity: .25; transform: translateY(0); }
+  50% { opacity: .75; transform: translateY(-5px); }
+}
+.new-year-2027 .arena > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Gold filigree near the header divider, never over logo/date text. */
+.new-year-2027 .masthead {
+  overflow: hidden;
+  background-image:
+    linear-gradient(90deg, transparent, rgba(232,199,130,.07) 44%, transparent);
+}
+.new-year-2027 .masthead::before,
+.new-year-2027 .masthead::after {
+  content: "✦";
+  top: auto;
+  bottom: -4px;
+  left: 34%;
+  right: auto;
+  width: 20px;
+  height: 24px;
+  background: none;
+  color: #f5dfa9;
+  font-size: 15px;
+  text-align: center;
+  line-height: 24px;
+  text-shadow: 0 0 9px rgba(232,199,130,.65);
+  opacity: .6;
+  animation: ny-header-glint 4.5s ease-in-out infinite;
+}
+.new-year-2027 .masthead::after {
+  left: 68%;
+  animation-delay: -2.3s;
+}
+@keyframes ny-header-glint {
+  0%,100% { opacity: .2; transform: scale(.85); }
+  50% { opacity: .8; transform: scale(1.08); }
+}
+.new-year-2027 .floor-total #volume {
+  text-shadow: 0 0 15px rgba(232,199,130,.20),
+               0 0 30px rgba(232,199,130,.12),
+               0 2px 0 rgba(0,0,0,.27);
+}
+
+/* Slightly richer stage lighting behind the portrait, no masking its face. */
+.new-year-2027 .spotlight {
+  background:
+    radial-gradient(ellipse at 50% 23%, rgba(245,223,169,.12), transparent 54%),
+    radial-gradient(ellipse at 60% 45%, var(--unit-dark), #111725 85%);
+  box-shadow: 0 0 22px rgba(232,199,130,.16),
+              inset 0 0 0 1px rgba(232,199,130,.12);
+}
+.new-year-2027 .spotlight::before {
+  top: -24%;
+  left: 10%;
+  width: 80%;
+  height: 115%;
+  background: linear-gradient(180deg,rgba(245,223,169,.21),rgba(245,223,169,.075) 40%,transparent 84%);
+  clip-path: polygon(48% 0,52% 0,100% 100%,0 100%);
+}
+.new-year-2027 .portrait img {
+  filter: drop-shadow(0 12px 24px rgba(0,0,0,.36))
+          drop-shadow(0 0 12px rgba(232,199,130,.12));
+}
+.new-year-2027 .hero-footer {
+  box-shadow: 0 -8px 26px rgba(0,0,0,.18),
+              inset 0 1px 0 rgba(232,199,130,.20);
+}
+.new-year-2027 .activity {
+  background: linear-gradient(180deg, rgba(232,199,130,.025), transparent 32%);
+}
+.new-year-2027 .transaction {
+  box-shadow: inset 0 1px 0 rgba(232,199,130,.15);
+}
+.new-year-2027 .transaction::after {
+  content: "✧";
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  color: #e8c782;
+  font-size: 12px;
+  opacity: .46;
+  pointer-events: none;
+}
+
+/* The published staging branch uses #new-sale-overlay for announcements.
+   Its real 6.4s timer and existing unit-colored animations remain intact.
+   Keep the burst contained and out of the readable sale details. */
+.new-year-2027 #new-sale-overlay .ns-band {
+  box-shadow: 0 8px 34px rgba(0,0,0,.6),
+              0 0 28px rgba(232,199,130,.14);
+}
+.new-year-2027 #new-sale-overlay .ns-card::before,
+.new-year-2027 #new-sale-overlay .ns-card::after {
+  content: "✦  ✧  ✦  ✧  ✦";
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  font-size: 23px;
+  letter-spacing: 10px;
+  color: #f5dfa9;
+  text-shadow: 0 0 10px rgba(232,199,130,.55);
+  opacity: 0;
+  animation: ny-burst 1.6s ease-out .15s both;
+}
+.new-year-2027 #new-sale-overlay .ns-card::before {
+  top: 3%;
+  right: -3%;
+}
+.new-year-2027 #new-sale-overlay .ns-card::after {
+  bottom: 3%;
+  left: -2%;
+  animation-delay: .35s;
+}
+@keyframes ny-burst {
+  0% { opacity: 0; transform: translateY(10px) scale(.75); }
+  30% { opacity: .78; }
+  100% { opacity: 0; transform: translateY(-24px) scale(1.1); }
+}
+
+@media (max-width: 1100px), (max-height: 850px) {
+  .new-year-2027 .arena::before,
+  .new-year-2027 .arena::after { opacity: .35; }
+  .new-year-2027 .masthead::before { left: 37%; }
+  .new-year-2027 .masthead::after { left: 64%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .new-year-2027 .arena::before,
+  .new-year-2027 .arena::after,
+  .new-year-2027 .masthead::before,
+  .new-year-2027 .masthead::after,
+  .new-year-2027 #new-sale-overlay .ns-card::before,
+  .new-year-2027 #new-sale-overlay .ns-card::after {
+    animation: none !important;
+  }
+  .new-year-2027 #new-sale-overlay .ns-card::before,
+  .new-year-2027 #new-sale-overlay .ns-card::after { display: none; }
+}
+
+
+/* =====================================================================
+   MIDNIGHT SKY — PASS 3
+   Sparse individual stars; no canvas, image downloads or layout shifts.
+   All ornaments sit UNDER the live figures/cards and never capture clicks.
+   ===================================================================== */
+body.new-year-2027 {
+  background: #030813;
+}
+.new-year-2027 .arena {
+  background:
+    radial-gradient(ellipse at 60% -18%, rgba(44,78,132,.40) 0%, transparent 62%),
+    radial-gradient(ellipse at 83% 32%, rgba(25,49,94,.23), transparent 58%),
+    radial-gradient(ellipse at 17% 92%, rgba(10,30,63,.37), transparent 60%),
+    linear-gradient(180deg, #030813 0%, #071329 48%, #0b1b33 100%);
+}
+/* Retire Pass 2's uniform shimmer; use independent stars instead. */
+.new-year-2027 .arena::before,
+.new-year-2027 .arena::after {
+  display: none !important;
+}
+.new-year-2027 .arena > .ny-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  isolation: isolate;
+}
+.new-year-2027 .ny-star {
+  position: absolute;
+  display: block;
+  width: var(--star-size, 2px);
+  height: var(--star-size, 2px);
+  border-radius: 50%;
+  background: rgba(255,247,217,.98);
+  opacity: var(--star-opacity, .45);
+  box-shadow: 0 0 5px 1px rgba(248,218,152,.27);
+  animation: ny-star-twinkle var(--star-time, 8s) ease-in-out var(--star-delay, 0s) infinite alternate;
+  will-change: opacity;
+}
+.new-year-2027 .ny-star.ny-star-blue {
+  background: #d9e8ff;
+  box-shadow: 0 0 5px 1px rgba(130,170,236,.25);
+}
+.new-year-2027 .ny-star.ny-star-hero {
+  box-shadow: 0 0 9px 2px rgba(247,220,158,.36);
+}
+.new-year-2027 .ny-star.ny-star-hero::before,
+.new-year-2027 .ny-star.ny-star-hero::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background: linear-gradient(90deg,transparent,rgba(245,223,169,.67),transparent);
+}
+.new-year-2027 .ny-star.ny-star-hero::before {
+  top: 50%;
+  left: -8px;
+  width: 18px;
+  height: 1px;
+}
+.new-year-2027 .ny-star.ny-star-hero::after {
+  top: -8px;
+  left: 50%;
+  width: 1px;
+  height: 18px;
+  background: linear-gradient(180deg,transparent,rgba(245,223,169,.67),transparent);
+}
+@keyframes ny-star-twinkle {
+  0%, 100% { opacity: .15; }
+  46% { opacity: var(--star-opacity, .5); }
+  63% { opacity: .26; }
+  85% { opacity: calc(var(--star-opacity, .5) * .85); }
+}
+/* Ambient sky remains background-only, especially behind text-heavy zones. */
+.new-year-2027 .scoreboard,
+.new-year-2027 .activity {
+  background-color: rgba(3,11,25,.12);
+}
+.new-year-2027 .spotlight {
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(242,216,154,.14),transparent 51%),
+    radial-gradient(ellipse at 60% 45%,var(--unit-dark),#0b1425 88%);
+}
+@media (max-width:1100px), (max-height:850px) {
+  .new-year-2027 .ny-star { box-shadow: 0 0 3px rgba(248,218,152,.25); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .new-year-2027 .ny-star { animation: none !important; opacity: .33; will-change: auto; }
+}

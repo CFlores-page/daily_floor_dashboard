@@ -2,6 +2,8 @@
 (() => {
   "use strict";
   const SHEET_ID = "1x8nGAfiI9bmz5G-35uQXWIoBV91CF8VqlUwc05aX8Rg";
+  // Public mirror of R08's roster in the Black Friday tracker.
+  const PHOTO_SHEET_ID = "1YTc-LgBdoQYeR1tihnbApF8HDYcvNs1E-aeTn1-cx5k";
   // Source sale timestamps currently run one hour ahead of real Mexico City time.
   // Set to 0 after the upstream clock is corrected. Preview fixtures use real time.
   const SOURCE_CLOCK_AHEAD_MINUTES = 60;
@@ -157,8 +159,14 @@
     }
     state.animations.set(id, requestAnimationFrame(frame));
   }
-  async function sheet(range) {
-    const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?sheet=TODAY&range=${encodeURIComponent(range)}&t=${Date.now()}`;
+  async function sheet(range, tab = "TODAY", query = "", spreadsheetId = SHEET_ID) {
+    const params = new URLSearchParams({ sheet: tab, t: String(Date.now()) });
+    if (range) params.set("range", range);
+    if (query) {
+      params.set("tq", query);
+      params.set("headers", "0");
+    }
+    const url = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?${params}`;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
     try {
@@ -189,18 +197,70 @@
       clearTimeout(timeout);
     }
   }
+  // Read only the name and photo columns. Keep the last good directory
+  // if its feed is temporarily unavailable; never block a sale celebration.
+  const closerPhotos = {
+    entries: new Map(),
+    shortNames: new Map(),
+    busy: false,
+    nextRefresh: 0,
+  };
+  function closerNameKey(value) {
+    return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim()
+      .replace(/\s+/g, " ").toUpperCase();
+  }
+  function photoDirectory(rows, column = 1, isPhoto = true) {
+    const entries = new Map();
+    const ambiguous = new Set();
+    for (const row of rows) {
+      const name = closerNameKey(row[0]);
+      const raw = String(row[column] || "").trim();
+      if (!name || !raw || (isPhoto && !/^https?:\/\//i.test(raw))) continue;
+      const photo = isPhoto ? safeImage(raw) : raw;
+      if (!photo || ambiguous.has(name)) continue;
+      if (entries.has(name) && entries.get(name) !== photo) {
+        entries.delete(name);
+        ambiguous.add(name);
+      } else {
+        entries.set(name, photo);
+      }
+    }
+    return entries;
+  }
+  async function refreshCloserPhotos() {
+    if (closerPhotos.busy || Date.now() < closerPhotos.nextRefresh) return;
+    closerPhotos.busy = true;
+    try {
+      const rows = await sheet("", "AGENT_INFORMATION", "select C,D,N where C is not null", PHOTO_SHEET_ID);
+      closerPhotos.entries = photoDirectory(rows, 2);
+      closerPhotos.shortNames = photoDirectory(rows, 1, false);
+      if (state.sales.length) renderTimeline();
+      closerPhotos.nextRefresh = Date.now() + 5 * 60 * 1000;
+    } catch (err) {
+      closerPhotos.nextRefresh = Date.now() + 60 * 1000;
+      console.warn("Closer photo directory unavailable; using fallback portraits.", err.message);
+    } finally {
+      closerPhotos.busy = false;
+    }
+  }
+  function photoForSale(sale, closer) {
+    const name = closerNameKey(sale.name);
+    return closerPhotos.entries.get(name) ||
+      (name && name === closerNameKey(closer && closer.name)
+        ? safeImage(closer.photo) : "");
+  }
   async function fetchSnapshot() {
     const ranges = [
       "E1",
       "E2",
       "B2:B4",
       "A7:A11",
-      "A13:E22",
+      "A13:F22",
       "H2:I6",
       "K2:P8",
       "L9:P9",
     ];
-    const r = await Promise.all(ranges.map(sheet));
+    const r = await Promise.all(ranges.map(range => sheet(range)));
     const field = (name, c) => {
       const row = r[6].find(
         (row) => String(row[0]).trim().toUpperCase() === name,
@@ -337,16 +397,52 @@
     void hero.offsetWidth;
     if (state.initialized) hero.classList.add("reveal");
   }
+  // Browser audio becomes available after a click or keypress.
+  let audio;
+  function unlockAudio() {
+    if (!window.AudioContext) return;
+    try {
+      audio = audio || new AudioContext();
+      audio.resume().catch(() => {});
+    } catch (_) { /* Silent displays still show the card. */ }
+  }
+  window.addEventListener("pointerdown", unlockAudio);
+  window.addEventListener("keydown", unlockAudio);
+  function paymentChime() {
+    if (!audio || audio.state !== "running") return;
+    const tone = audio.createOscillator();
+    const gain = audio.createGain();
+    const t = audio.currentTime;
+    tone.frequency.value = 660;
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(0.035, t + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+    tone.connect(gain).connect(audio.destination);
+    tone.start(t);
+    tone.stop(t + 0.43);
+  }
   function saleFromRow(row) {
     return {
       key: JSON.stringify([row[0], row[1], row[2]]),
       date: parseDate(row[0]),
       unit: String(row[1] || ""),
       name: String(row[3] || "Unknown closer"),
+      cert: String(row[2] || ""),
       amount: numeric(row[4]),
+      status: String(row[5] || "").trim().toUpperCase(),
     };
   }
+  // Reserve the full timestamp even when it includes a previous day's date.
+  const headerFit = new ResizeObserver(entries => {
+    for (const {target, contentRect} of entries) {
+      const label = target.firstElementChild;
+      const available = contentRect.width - target.lastElementChild.offsetWidth - 7;
+      if (available > 0) label.style.transform =
+        "scaleX(" + Math.min(1, available / Math.ceil(label.offsetWidth + 1)) + ")";
+    }
+  });
   function renderTimeline() {
+    headerFit.disconnect();
     const timeline = $("timeline");
     timeline.textContent = "";
     if (!state.sales.length) {
@@ -365,7 +461,11 @@
       top.className = "transaction-top";
       const unit = document.createElement("span");
       unit.className = "unit-name";
-      unit.textContent = sale.unit;
+      card.dataset.kind = sale.status === "BOOKED" ? "sale" :
+        sale.status === "FOLLOW UP" ? "payment" : "unknown";
+      const kind = { sale: "NEW SALES", payment: "ADDITIONAL PAYMENT",
+        unknown: "TRANSACTION" }[card.dataset.kind];
+      unit.textContent = sale.unit.toUpperCase() + " - " + kind;
       const date = document.createElement("span");
       date.textContent =
         (sale.date && dayKey(sale.date) !== dayKey(new Date())
@@ -373,11 +473,16 @@
           : "") + timeLabel(sale.date);
       top.append(unit, date);
       const name = document.createElement("h3");
-      name.textContent = sale.name;
+      name.textContent = closerPhotos.shortNames.get(closerNameKey(sale.name)) || sale.name;
       name.title = sale.name;
       const amount = document.createElement("strong");
       amount.textContent = money(sale.amount);
-      card.append(top, name, amount);
+      const certificate = document.createElement("span");
+      certificate.className = "transaction-cert";
+      certificate.textContent = sale.cert ? `Cert: ${sale.cert}` : "";
+      certificate.title = sale.cert;
+      card.append(top, name, certificate, amount);
+      headerFit.observe(top);
       timeline.append(card);
     });
   }
@@ -487,7 +592,11 @@
     // Keep the latest timestamp; updateTimer gates it to today's results on every tick.
     state.latest = latest || null;
     updateTimer();
-    const newSales = rows.filter((s) => !state.seen.has(s.key));
+    const arrivals = rows.filter(s => !state.seen.has(s.key) && s.date &&
+      dayKey(s.date) === dayKey(new Date()));
+    if (state.initialized && !snapshot.maintenance &&
+        arrivals.some(s => s.status === "FOLLOW UP")) paymentChime();
+    const newSales = arrivals.filter(s => s.status === "BOOKED");
     if (state.initialized && !snapshot.maintenance && snapshot.hasSales) {
       state.queue.push(
         ...newSales
@@ -529,7 +638,7 @@
   function updateTimer() {
     const caption = $("timer-caption");
     const timer = $("elapsed");
-    caption.textContent = "Since last sale";
+    caption.textContent = "Since last activity";
     timer.removeAttribute("title");
     if (
       !state.latest ||
@@ -563,15 +672,61 @@
       "score timer " +
       (seconds > 5400 ? "cold" : seconds <= 1800 ? "active" : "");
   }
+  async function applyLiveSnapshot(snapshot) {
+    const overlay = window.NewSaleOverlay;
+    if (!state.initialized || snapshot.maintenance ||
+        !snapshot.hasSales || !overlay) {
+      apply(snapshot);
+      return;
+    }
+
+    const known = new Set(state.seen);
+    const pending = snapshot.sales.map(row => ({
+      ...saleFromRow(row), cert: String(row[2] || "")
+    })).filter(sale => {
+      if (sale.status !== "BOOKED" || known.has(sale.key) || !sale.date ||
+          dayKey(sale.date) !== dayKey(new Date())) return false;
+      known.add(sale.key);
+      return true;
+    }).sort((a, b) => a.date - b.date);
+
+    if (!pending.length) {
+      apply(snapshot);
+      return;
+    }
+
+    window.ArenaLiveCelebration = true;
+    try {
+      for (const sale of pending) {
+        const photo = photoForSale(sale, snapshot.closer || {});
+        try {
+          const shown = await overlay.play({ ...sale, photo });
+          if (!shown) break;
+          state.seen.add(sale.key);
+        } catch (err) {
+          console.warn("Live sale overlay:", err);
+          break;
+        }
+      }
+      // Commit only the actual sheet snapshot, never invented totals.
+      // The original notification remains the fallback for unshown sales.
+      apply(snapshot);
+    } finally {
+      window.ArenaLiveCelebration = false;
+      if (window.BlackFridayFeed) window.BlackFridayFeed.refresh();
+    }
+  }
+
   async function refresh() {
     if (state.busy) return;
     state.busy = true;
     try {
-      apply(
-        window.ArenaPreview.enabled
-          ? window.ArenaPreview.snapshot()
-          : await fetchSnapshot(),
-      );
+      refreshCloserPhotos(); // roster is shared by live and preview cards
+      if (window.ArenaPreview.enabled) {
+        apply(window.ArenaPreview.snapshot());
+      } else {
+        await applyLiveSnapshot(await fetchSnapshot());
+      }
     } catch (e) {
       state.failed = true;
       text(
@@ -629,12 +784,39 @@
   if (window.ArenaPreview.enabled) {
     text(
       "mode-label",
-      "STAGING PREVIEW · sample data · Space: next sale · R: reset",
+      "STAGING PREVIEW · sample data · N: next sample sale · R: reset",
     );
     document.addEventListener("keydown", (e) => {
-      if (e.code === "Space") {
+      if (e.code === "KeyN") {
         e.preventDefault();
+              
+      if (e.repeat || window.NewSaleOverlay.isActive()) return;
+
+      const before = window.ArenaPreview.snapshot();
+      const next = window.ArenaPreview.peekNext();
+
+      const row = next.sales.find(
+        r => !before.sales.some(old => old[2] === r[2])
+      );
+
+      if (!row) return;
+
+      window.NewSaleOverlay.play({
+        unit: row[1],
+        cert: row[2],
+        name: row[3],
+        amount: numeric(row[4])
+      }).then(shown => {
+        if (!shown) return;
+
+        state.seen.add(saleFromRow(row).key);
         apply(window.ArenaPreview.next());
+
+        if (window.BlackFridayFeed) {
+          window.BlackFridayFeed.refresh();
+        }
+      }).catch(console.error);
+
       }
       if (e.code === "KeyR") {
         location.reload();

@@ -54,13 +54,22 @@ window.ArenaPreview = (() => {
         photo: "",
       },
       chart: Object.entries(values),
-      sales: rows,
+      sales: rows.map((r, i) => [...r, i === 1 ? "FOLLOW UP" : "BOOKED"]),
       slides: [],
     };
   }
   return {
     enabled,
     snapshot,
+    peekNext() {
+      const saved = step;
+      try {
+        step = (step + 1) % 3;
+        return snapshot();
+      } finally {
+        step = saved;
+      }
+    },
     next() {
       step = (step + 1) % 3;
       return snapshot();

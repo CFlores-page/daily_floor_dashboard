@@ -1,30 +1,29 @@
-# Midnight 2027 — Sales Arena theme
+# Today Dashboard — Midnight 2027
 
-Visual-only New Year reskin for the live `index.html` Sales Arena. No data adapter, Google Sheet ranges, event queue, standings calculations, or portrait behavior are modified.
+Production source of truth: `main` (the former `staging/black-friday` dashboard has been reconciled into it).
 
-## Activation and rollback
+## Scope
 
-- **Active immediately by default** once this branch is deployed to the hosting branch.
-- **No automatic expiration.** The theme persists until manually disabled or reverted.
-- `index.html?preview=1` displays fixture data with the theme enabled; press **Space** to simulate the next sale.
-- `index.html?newyear=0` temporarily disables the theme in the current browser, without changing the deployed code. Remove the parameter to restore the theme.
-- `index.html?newyear=1` explicitly forces it on.
-- **Permanent rollback:** revert the merge commit or remove the two theme imports from `index.html`.
+The live Sales Arena includes the newer unit standings, portrait fitting, sales feed, and **6.4-second broadcast NEW SALE overlay**. New Year theming is decoration only and does not change sales data or event timing.
 
-## Design constraints
+## New Year theme
 
-- Netcenter logo, Sales floor header, date, feed status and layout remain unchanged. No “MIDNIGHT 2027” slogan is added to the header.
-- Champagne gold is decorative; Elite blue, Premier peach, Balfer green, and Loyalty lavender retain their original team identities.
-- New-sale display still lasts five seconds and preserves existing deduplication and queue logic.
-- No additional external requests, fonts, canvas rendering, or animation libraries.
-- Reduced-motion preference hides sparkle animation.
+- Active immediately and indefinitely unless explicitly disabled or reverted.
+- `?newyear=0` disables the theme only in that browser; remove the URL parameter to restore it.
+- `?preview=1` uses fixture data; pressing Space triggers a simulated sale.
+- `css/themes/new_year_2027.css` supplies midnight-blue/gold styling, sparkling sale decorations, and a deeper sky.
+- `js/themes/midnight_stars.js` inserts 30 sparse, independently twinkling stars behind content. The stars never intercept clicks.
+- `js/themes/new_year_2027.js` sets the theme on by default.
+- No external animation libraries or image assets. Reduced-motion preferences are respected.
 
-## Verification
+## Controlled rollback
 
-1. View live/sample mode at 1920×1080 and 1366×768, checking scoreboard, unit bars and recent-sale cards.
-2. Simulate new sales with **Space** in sample mode; confirm event returns to the timeline.
-3. Verify the top closer image and names are not obscured.
-4. Test `?newyear=0` and `?newyear=1`.
-5. Validate actual Samsung Tizen TV display and GitHub Pages deployment.
+To remove **only the New Year theme**, remove its CSS and the two theme JS imports from `index.html` (or revert just the relevant theme commits). Do **not** revert the staging-to-main reconciliation merge: it contains newer dashboard functionality unrelated to the theme.
 
-**Existing source timestamp correction** in `js/arena.js` is unchanged.
+## Production checks
+
+1. GitHub Pages publishes from `main`, then deploys the new commit successfully.
+2. The 1920×1080 Samsung TV shows the complete dashboard without clipping.
+3. Live metrics, unit colors, standings, Top Closer portrait and recent activity still update.
+4. The overlay completes and exits after 6.4 seconds.
+5. Check `?newyear=0` and `?preview=1` after deployment.
