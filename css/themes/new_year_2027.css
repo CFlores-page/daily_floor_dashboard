@@ -338,3 +338,94 @@ body.new-year-2027 {
   .new-year-2027 #new-sale-overlay .ns-card::before,
   .new-year-2027 #new-sale-overlay .ns-card::after { display: none; }
 }
+
+
+/* =====================================================================
+   MIDNIGHT SKY — PASS 3
+   Sparse individual stars; no canvas, image downloads or layout shifts.
+   All ornaments sit UNDER the live figures/cards and never capture clicks.
+   ===================================================================== */
+body.new-year-2027 {
+  background: #030813;
+}
+.new-year-2027 .arena {
+  background:
+    radial-gradient(ellipse at 60% -18%, rgba(44,78,132,.40) 0%, transparent 62%),
+    radial-gradient(ellipse at 83% 32%, rgba(25,49,94,.23), transparent 58%),
+    radial-gradient(ellipse at 17% 92%, rgba(10,30,63,.37), transparent 60%),
+    linear-gradient(180deg, #030813 0%, #071329 48%, #0b1b33 100%);
+}
+/* Retire Pass 2's uniform shimmer; use independent stars instead. */
+.new-year-2027 .arena::before,
+.new-year-2027 .arena::after {
+  display: none !important;
+}
+.new-year-2027 .arena > .ny-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  isolation: isolate;
+}
+.new-year-2027 .ny-star {
+  position: absolute;
+  display: block;
+  width: var(--star-size, 2px);
+  height: var(--star-size, 2px);
+  border-radius: 50%;
+  background: rgba(255,247,217,.98);
+  opacity: var(--star-opacity, .45);
+  box-shadow: 0 0 5px 1px rgba(248,218,152,.27);
+  animation: ny-star-twinkle var(--star-time, 8s) ease-in-out var(--star-delay, 0s) infinite alternate;
+  will-change: opacity;
+}
+.new-year-2027 .ny-star.ny-star-blue {
+  background: #d9e8ff;
+  box-shadow: 0 0 5px 1px rgba(130,170,236,.25);
+}
+.new-year-2027 .ny-star.ny-star-hero {
+  box-shadow: 0 0 9px 2px rgba(247,220,158,.36);
+}
+.new-year-2027 .ny-star.ny-star-hero::before,
+.new-year-2027 .ny-star.ny-star-hero::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background: linear-gradient(90deg,transparent,rgba(245,223,169,.67),transparent);
+}
+.new-year-2027 .ny-star.ny-star-hero::before {
+  top: 50%;
+  left: -8px;
+  width: 18px;
+  height: 1px;
+}
+.new-year-2027 .ny-star.ny-star-hero::after {
+  top: -8px;
+  left: 50%;
+  width: 1px;
+  height: 18px;
+  background: linear-gradient(180deg,transparent,rgba(245,223,169,.67),transparent);
+}
+@keyframes ny-star-twinkle {
+  0%, 100% { opacity: .15; }
+  46% { opacity: var(--star-opacity, .5); }
+  63% { opacity: .26; }
+  85% { opacity: calc(var(--star-opacity, .5) * .85); }
+}
+/* Ambient sky remains background-only, especially behind text-heavy zones. */
+.new-year-2027 .scoreboard,
+.new-year-2027 .activity {
+  background-color: rgba(3,11,25,.12);
+}
+.new-year-2027 .spotlight {
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(242,216,154,.14),transparent 51%),
+    radial-gradient(ellipse at 60% 45%,var(--unit-dark),#0b1425 88%);
+}
+@media (max-width:1100px), (max-height:850px) {
+  .new-year-2027 .ny-star { box-shadow: 0 0 3px rgba(248,218,152,.25); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .new-year-2027 .ny-star { animation: none !important; opacity: .33; will-change: auto; }
+}
