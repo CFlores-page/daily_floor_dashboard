@@ -429,3 +429,31 @@ body.new-year-2027 {
 @media (prefers-reduced-motion:reduce) {
   .new-year-2027 .ny-star { animation: none !important; opacity: .33; will-change: auto; }
 }
+
+
+/* Pass 4 — visibility fix for 1080p TV: the previous sky sat beneath
+   opaque standings/closer panels and used nearly invisible 1px points.
+   A transparent, pointer-free overlay stays above panel backgrounds. */
+.new-year-2027 .arena > .ny-sky {
+  z-index: 2;
+}
+.new-year-2027 .ny-star {
+  background: #fff1c8;
+  box-shadow: 0 0 8px 2px rgba(248,218,152,.38);
+}
+.new-year-2027 .ny-star.ny-star-blue {
+  background: #e7f3ff;
+  box-shadow: 0 0 8px 2px rgba(161,198,255,.35);
+}
+.new-year-2027 .ny-star.ny-star-hero {
+  box-shadow: 0 0 13px 3px rgba(255,224,146,.52);
+}
+@keyframes ny-star-twinkle {
+  0%, 100% { opacity: .16; }
+  35% { opacity: var(--star-opacity, .75); }
+  58% { opacity: .27; }
+  84% { opacity: var(--star-opacity, .75); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .new-year-2027 .ny-star { animation: none !important; opacity: .65; }
+}
